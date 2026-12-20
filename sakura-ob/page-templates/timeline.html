@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"{{.ThemeAttr}}>
+<head>
+{{template "head" .}}
+<title>{{.Page.Title}} - {{.Site.Title}}</title>
+{{.PageStyles}}
+</head>
+<body id="top" class="sk-body sk-timeline-page">
+<div data-ob-page>
+{{template "header" .}}
+<section class="sk-banner sk-page-banner">
+  {{with or .Page.Fields.banner .Options.defaultCover}}<img class="sk-banner-img" src="{{.}}" alt="">{{end}}
+  <div class="sk-banner-inner">
+    <h1 class="sk-banner-title">{{.Page.Title}}</h1>
+    {{with .Page.Fields.subtitle}}<p class="sk-banner-sub">{{.}}</p>{{end}}
+    <p class="sk-banner-meta"><span>共 {{.Pagination.Total}} 篇文章</span></p>
+  </div>
+</section>
+<main id="content" class="sk-main sk-timeline">
+  {{with .Content}}<div class="article-body sk-timeline-intro">{{.}}</div>{{end}}
+  <ol class="sk-timeline-list" role="list">
+    {{$month := ""}}
+    {{range .Posts}}
+      {{if ne $month (month .PublishedAt)}}
+        {{$month = month .PublishedAt}}
+        <li class="sk-timeline-month"><h2>{{$month}}</h2></li>
+      {{end}}
+      <li class="sk-timeline-item">
+        <time datetime="{{isoDate .PublishedAt}}">{{date .PublishedAt}}</time>
+        <a class="sk-timeline-title" href="{{.URL}}">{{.Title}}</a>
+        <span class="sk-timeline-meta">
+          {{range .Categories}}<a href="{{.URL}}">{{.Name}}</a>{{end}}
+          <small>{{.Words}} 字</small>
+        </span>
+      </li>
+    {{else}}
+      <li class="sk-empty">暂无文章。</li>
+    {{end}}
+  </ol>
+  {{template "pagination" .Pagination}}
+</main>
+{{template "footer" .}}
+</div>
+</body>
+</html>

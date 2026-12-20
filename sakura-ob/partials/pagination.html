@@ -1,0 +1,9 @@
+{{define "pagination"}}
+{{with .}}{{if or .PrevURL .NextURL}}
+<nav class="sk-pagination" data-pagination aria-label="文章分页">
+  {{with .PrevURL}}<a class="sk-page-btn" rel="prev" href="{{.}}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg><span>上一页</span></a>{{else}}<span class="sk-page-gap" aria-hidden="true"></span>{{end}}
+  <span class="sk-page-info">第 {{.Page}} / {{.TotalPages}} 页 · 共 {{.Total}} 篇</span>
+  {{with .NextURL}}<a class="sk-page-btn" rel="next" href="{{.}}"><span>下一页</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>{{else}}<span class="sk-page-gap" aria-hidden="true"></span>{{end}}
+</nav>
+{{end}}{{end}}
+{{end}}

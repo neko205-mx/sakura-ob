@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"{{.ThemeAttr}}>
+<head>
+{{template "head" .}}
+<title>{{.Post.Title}} - {{.Site.Title}}</title>
+{{with .Post.Excerpt}}<meta name="description" content="{{.}}">{{end}}
+</head>
+<body id="top" class="sk-body sk-post">
+<div data-ob-page>
+<div class="sk-progress" data-progress aria-hidden="true"></div>
+{{template "header" .}}
+<section class="sk-banner sk-post-banner">
+  {{with or .Post.CoverURL .Options.defaultCover}}<img class="sk-banner-img" src="{{.}}" alt="" fetchpriority="high">{{end}}
+  <div class="sk-banner-inner">
+    <h1 class="sk-banner-title"{{with .Post.TitleID}} id="{{.}}"{{end}}>{{.Post.Title}}</h1>
+    <p class="sk-banner-meta">
+      {{if .Site.Author}}
+      <a class="sk-banner-author" href="/author">
+        {{with .Options.avatar}}<img src="{{.}}" alt="">{{end}}
+        <span>{{.Site.Author}}</span>
+      </a>
+      {{end}}
+      <span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><time datetime="{{isoDate .Post.PublishedAt}}">{{date .Post.PublishedAt}}</time></span>
+      <span>{{.Post.Words}} 字</span>
+      {{if .Post.ShowUpdated}}<span>更新于 <time datetime="{{isoDate .Post.UpdatedAt}}">{{date .Post.UpdatedAt}}</time></span>{{end}}
+    </p>
+  </div>
+</section>
+<main id="content" class="sk-main sk-reading">
+  <div class="sk-reading-grid{{if and .Options.showOutline .Headings}} has-outline{{end}}">
+    <article class="sk-article">
+      <div class="article-body">{{.Content}}</div>
+      <footer class="sk-post-footer">
+        {{with .Post.Categories}}
+        <div class="sk-post-cats" aria-label="文章分类">
+          {{range .}}<a href="{{.URL}}"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>{{.Name}}</a>{{end}}
+        </div>
+        {{end}}
+        {{with .Post.Tags}}
+        <div class="sk-tags" aria-label="文章标签">
+          {{range .}}<a href="{{.URL}}">#{{.Name}}</a>{{end}}
+        </div>
+        {{end}}
+        {{with .Options.license}}<p class="sk-license">{{.}}</p>{{end}}
+      </footer>
+    </article>
+    {{if and .Options.showOutline .Headings}}
+    <aside class="sk-outline" aria-label="文章目录">
+      <details open>
+        <summary>目录</summary>
+        <nav>
+          {{range .Headings}}<a class="sk-outline-l{{.Level}}" href="#{{.ID}}">{{.Text}}</a>{{end}}
+        </nav>
+      </details>
+    </aside>
+    {{end}}
+  </div>
+  {{with .Slot "post.after"}}
+  <section class="sk-widgets sk-post-widgets" aria-label="文章底部小工具">{{template "widgets" .}}</section>
+  {{end}}
+  {{if .Options.showAdjacent}}{{if or .PreviousPost .NextPost}}
+  <nav class="sk-adjacent" aria-label="相邻文章">
+    {{with .PreviousPost}}{{$cover := or .CoverURL $.Options.defaultCover}}
+    <a class="sk-adjacent-card" rel="prev" href="{{.URL}}">
+      {{with $cover}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+      <span class="sk-adjacent-label">← 上一篇</span>
+      <strong>{{.Title}}</strong>
+    </a>
+    {{else}}<span class="sk-adjacent-gap" aria-hidden="true"></span>{{end}}
+    {{with .NextPost}}{{$cover := or .CoverURL $.Options.defaultCover}}
+    <a class="sk-adjacent-card" rel="next" href="{{.URL}}">
+      {{with $cover}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+      <span class="sk-adjacent-label">下一篇 →</span>
+      <strong>{{.Title}}</strong>
+    </a>
+    {{else}}<span class="sk-adjacent-gap" aria-hidden="true"></span>{{end}}
+  </nav>
+  {{end}}{{end}}
+  {{if .Options.showAuthor}}{{with .Site.Author}}
+  <section class="sk-author" aria-label="作者">
+    {{with $.Options.avatar}}<a class="sk-author-avatar" href="/author"><img src="{{.}}" alt=""></a>{{end}}
+    <div class="sk-author-info">
+      <h2><a href="/author">{{.}}</a></h2>
+      {{with $.Options.bio}}<p>{{.}}</p>{{else}}{{with $.Site.Description}}<p>{{.}}</p>{{end}}{{end}}
+    </div>
+    <a class="sk-btn sk-btn-ghost" href="/author">更多文章</a>
+  </section>
+  {{end}}{{end}}
+  {{if .Options.showRelated}}{{with relatedPosts .Post.ID 3}}
+  <section class="sk-related" aria-labelledby="related-title">
+    <h2 class="sk-section-title" id="related-title"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>相关文章</h2>
+    <div class="sk-related-grid">
+      {{range .}}
+      <a class="sk-related-card" href="{{.URL}}">
+        {{with or .CoverURL $.Options.defaultCover}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+        <span>
+          <strong>{{.Title}}</strong>
+          <time datetime="{{isoDate .PublishedAt}}">{{date .PublishedAt}}</time>
+        </span>
+      </a>
+      {{end}}
+    </div>
+  </section>
+  {{end}}{{end}}
+</main>
+{{template "footer" .}}
+</div>
+</body>
+</html>

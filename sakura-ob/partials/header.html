@@ -1,0 +1,51 @@
+{{define "menu-items"}}{{range .}}
+  {{if .Children}}
+  <div class="sk-menu-group">
+    <a href="{{.URL}}">{{.Title}}</a>
+    <div class="sk-submenu">{{range .Children}}<a href="{{.URL}}">{{.Title}}</a>{{end}}</div>
+  </div>
+  {{else}}<a href="{{.URL}}">{{.Title}}</a>{{end}}
+{{end}}{{end}}
+
+{{define "header"}}
+<a class="sk-skip" href="#content">跳到正文</a>
+<header class="sk-header" data-header>
+  <div class="sk-header-inner">
+    <a class="sk-brand" href="/">{{.Site.Title}}</a>
+    <nav class="sk-nav" aria-label="站点导航">
+      {{if not .PrimaryBound}}
+      <a href="/"{{if eq .View "index"}} aria-current="page"{{end}}>首页</a>
+      <a href="{{.Site.ArchiveURL}}"{{if .Archive}} aria-current="page"{{end}}>归档</a>
+      {{end}}
+      {{template "menu-items" .Menus.primary}}
+    </nav>
+    <div class="sk-tools">
+      <a class="sk-tool" href="{{.Site.ArchiveURL}}" data-search aria-label="搜索文章" title="搜索">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      </a>
+      <button class="sk-tool" type="button" data-mode hidden aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon sk-icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        <svg class="icon sk-icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+      </button>
+      {{if .Slot "sidebar"}}
+      <button class="sk-tool" type="button" data-sidebar-toggle hidden aria-label="打开侧栏" title="侧栏">
+        <svg class="icon" aria-hidden="true"><use href="#i-sidebar"></use></svg>
+      </button>
+      {{end}}
+      <details class="sk-mobile-menu">
+        <summary class="sk-tool" aria-label="打开菜单" title="菜单">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </summary>
+        <nav class="sk-mobile-nav" aria-label="移动端导航">
+          {{if not .PrimaryBound}}
+          <a href="/">首页</a>
+          <a href="{{.Site.ArchiveURL}}">归档</a>
+          {{end}}
+          {{template "menu-items" .Menus.primary}}
+          <a href="{{.Site.ArchiveURL}}" data-search>搜索文章</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+{{end}}

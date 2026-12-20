@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"{{.ThemeAttr}}>
+<head>
+{{template "head" .}}
+<title>404 - {{.Site.Title}}</title>
+<meta name="robots" content="noindex">
+</head>
+<body id="top" class="sk-body sk-404">
+<div data-ob-page>
+{{template "header" .}}
+<section class="sk-banner sk-banner-plain sk-404-banner">
+  <div class="sk-banner-inner">
+    <p class="sk-404-code">404</p>
+    <h1 class="sk-banner-title">这页走丢了</h1>
+  </div>
+</section>
+<main id="content" class="sk-main sk-404-main">
+  <p class="sk-404-text">它可能已经下线、改名，或者从来没在这里出现过。</p>
+  <form class="sk-search-inline" action="{{.Site.ArchiveURL}}" method="get" role="search">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+    <input type="search" name="q" placeholder="搜索文章" aria-label="搜索文章">
+    <button class="sk-btn" type="submit">搜索</button>
+  </form>
+  <p class="sk-404-actions">
+    <a class="sk-btn" href="/">回到首页</a>
+    <a class="sk-btn sk-btn-ghost" href="{{.Site.ArchiveURL}}">浏览归档</a>
+  </p>
+  {{with recentPosts 4}}
+  <section class="sk-404-recent" aria-labelledby="recent-title">
+    <h2 class="sk-section-title" id="recent-title"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>最近文章</h2>
+    <ul role="list">
+      {{range .}}<li><a href="{{.URL}}">{{.Title}}</a><time datetime="{{isoDate .PublishedAt}}">{{date .PublishedAt}}</time></li>{{end}}
+    </ul>
+  </section>
+  {{end}}
+</main>
+{{template "footer" .}}
+</div>
+</body>
+</html>

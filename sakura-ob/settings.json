@@ -1,0 +1,78 @@
+{
+  "groups": [
+    {
+      "id": "hero",
+      "title": "首屏",
+      "fields": [
+        {"id": "heroImage", "label": "首屏背景图", "type": "image", "default": "images/hero-spring.webp", "description": "横向风景图，桌面约 16:9，手机按中心裁切。留空时使用渐变背景。"},
+        {"id": "heroOverlay", "label": "首屏遮罩", "type": "select", "default": "dim", "choices": [
+          {"value": "dim", "label": "暗色遮罩"},
+          {"value": "undertint", "label": "浅色遮罩"},
+          {"value": "none", "label": "无遮罩"}
+        ]},
+        {"id": "greeting", "label": "大字问候", "type": "text", "default": "", "description": "填写后代替头像显示在首屏中央；留空显示头像。"},
+        {"id": "avatar", "label": "头像", "type": "image", "default": "images/avatar.webp"},
+        {"id": "bio", "label": "简介", "type": "textarea", "default": "", "description": "留空时使用站点描述。"},
+        {"id": "scrollHint", "label": "下滑提示", "type": "text", "default": "向下探索"},
+        {"id": "social", "label": "社交链接", "type": "repeater", "maxItems": 8, "default": [], "fields": [
+          {"id": "label", "label": "名称", "type": "text", "default": ""},
+          {"id": "link", "label": "链接", "type": "url", "default": ""},
+          {"id": "icon", "label": "图标", "type": "select", "default": "link", "choices": [
+            {"value": "link", "label": "链接"},
+            {"value": "github", "label": "GitHub"},
+            {"value": "bili", "label": "哔哩哔哩"},
+            {"value": "mail", "label": "邮件"},
+            {"value": "rss", "label": "订阅"},
+            {"value": "camera", "label": "相册"},
+            {"value": "book", "label": "阅读"},
+            {"value": "music", "label": "音乐"},
+            {"value": "user", "label": "个人"}
+          ]}
+        ]}
+      ]
+    },
+    {
+      "id": "home",
+      "title": "首页",
+      "fields": [
+        {"id": "notice", "label": "公告", "type": "textarea", "default": "", "description": "仅首页第一页显示；留空隐藏。"},
+        {"id": "featureTitle", "label": "聚焦栏目标题", "type": "text", "default": "精选"},
+        {"id": "featureMode", "label": "聚焦卡片来源", "type": "select", "default": "tag", "choices": [
+          {"value": "tag", "label": "按标签自动选取"},
+          {"value": "manual", "label": "手动填写"},
+          {"value": "off", "label": "不显示"}
+        ]},
+        {"id": "featureTag", "label": "聚焦标签", "type": "text", "default": "精选", "description": "按标签模式使用；标签为空或没有文章时不显示聚焦区。"},
+        {"id": "features", "label": "手动聚焦卡片", "type": "repeater", "maxItems": 3, "default": [], "fields": [
+          {"id": "title", "label": "标题", "type": "text", "default": ""},
+          {"id": "description", "label": "说明", "type": "text", "default": ""},
+          {"id": "image", "label": "图片", "type": "image", "default": ""},
+          {"id": "link", "label": "链接", "type": "url", "default": ""}
+        ]}
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "阅读",
+      "fields": [
+        {"id": "defaultCover", "label": "默认封面", "type": "image", "default": "images/default-cover.webp", "description": "文章没有封面时用于列表和横幅。"},
+        {"id": "showOutline", "label": "显示文章目录", "type": "boolean", "default": true},
+        {"id": "showAdjacent", "label": "显示上一篇 / 下一篇", "type": "boolean", "default": true},
+        {"id": "showRelated", "label": "显示相关文章", "type": "boolean", "default": true},
+        {"id": "showAuthor", "label": "显示作者卡片", "type": "boolean", "default": true},
+        {"id": "license", "label": "版权说明", "type": "text", "default": "本文采用 CC BY-NC-SA 4.0 许可协议。", "description": "留空不显示。"},
+        {"id": "copyCode", "label": "代码块复制按钮", "type": "boolean", "default": true},
+        {"id": "lightbox", "label": "点击正文图片放大", "type": "boolean", "default": true},
+        {"id": "loadMore", "label": "首页加载更多", "type": "boolean", "default": true, "description": "关闭后使用普通的上一页 / 下一页。"}
+      ]
+    },
+    {
+      "id": "footer",
+      "title": "页脚",
+      "fields": [
+        {"id": "footerText", "label": "页脚文字", "type": "textarea", "default": "", "description": "留空时使用站点页脚或站点标题。"},
+        {"id": "showCredit", "label": "显示主题说明", "type": "boolean", "default": true}
+      ]
+    }
+  ]
+}

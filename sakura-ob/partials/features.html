@@ -1,0 +1,41 @@
+{{define "features"}}
+{{$mode := .Options.featureMode}}
+{{if eq $mode "tag"}}
+  {{if .Options.featureTag}}
+    {{$items := queryPosts (dict "tag" .Options.featureTag "limit" 3)}}
+    {{with $items.Items}}
+    <section class="sk-features" aria-labelledby="features-title">
+      <h2 class="sk-section-title" id="features-title"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>{{with $.Options.featureTitle}}{{.}}{{else}}精选{{end}}</h2>
+      <div class="sk-feature-grid">
+        {{range .}}
+        <a class="sk-feature" href="{{.URL}}">
+          <img src="{{or .CoverURL $.Options.defaultCover}}" alt="" loading="lazy">
+          <span class="sk-feature-info">
+            <strong>{{.Title}}</strong>
+            {{with .Excerpt}}<small>{{.}}</small>{{end}}
+          </span>
+        </a>
+        {{end}}
+      </div>
+    </section>
+    {{end}}
+  {{end}}
+{{else if eq $mode "manual"}}
+  {{with .Options.features}}
+  <section class="sk-features" aria-labelledby="features-title">
+    <h2 class="sk-section-title" id="features-title"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>{{with $.Options.featureTitle}}{{.}}{{else}}精选{{end}}</h2>
+    <div class="sk-feature-grid">
+      {{range .}}{{if .link}}
+      <a class="sk-feature" href="{{.link}}">
+        {{with .image}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+        <span class="sk-feature-info">
+          <strong>{{if .title}}{{.title}}{{else}}{{.link}}{{end}}</strong>
+          {{with .description}}<small>{{.}}</small>{{end}}
+        </span>
+      </a>
+      {{end}}{{end}}
+    </div>
+  </section>
+  {{end}}
+{{end}}
+{{end}}

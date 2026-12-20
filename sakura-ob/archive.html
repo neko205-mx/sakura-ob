@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"{{.ThemeAttr}}>
+<head>
+{{template "head" .}}
+<title>{{with .Archive}}{{.Title}}{{else}}归档{{end}} - {{.Site.Title}}</title>
+{{with .Site.Description}}<meta name="description" content="{{.}}">{{end}}
+</head>
+<body id="top" class="sk-body sk-archive">
+<div data-ob-page>
+{{template "header" .}}
+<section class="sk-banner sk-archive-banner">
+  <div class="sk-banner-inner">
+    <h1 class="sk-banner-title">{{with .Archive}}{{.Title}}{{else}}归档{{end}}</h1>
+    {{with .Archive}}
+    <p class="sk-banner-meta">
+      <span>{{.Stats.Posts}} 篇文章</span>
+      <span>{{.Stats.Categories}} 个分类</span>
+      <span>{{.Stats.Tags}} 个标签</span>
+    </p>
+    {{end}}
+  </div>
+</section>
+<main id="content" class="sk-main sk-archive-main">
+  <form class="sk-search-inline" action="{{.Site.ArchiveURL}}" method="get" role="search">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+    <input type="search" name="q" value="{{with .Archive}}{{.Query}}{{end}}" placeholder="按标题、分类或标签筛选" aria-label="筛选文章">
+    <button type="submit" class="sk-btn">筛选</button>
+  </form>
+  {{with .Archive}}
+  <section class="sk-archive-terms" aria-label="分类与标签">
+    <div>
+      <h2>分类</h2>
+      <ul class="sk-chips" role="list">
+        {{range .Categories}}<li><a class="sk-chip" href="{{.URL}}"{{if .Selected}} aria-current="true"{{end}}>{{.Name}}<small>{{.Count}}</small></a></li>{{else}}<li class="sk-muted">暂无分类</li>{{end}}
+      </ul>
+    </div>
+    <div>
+      <h2>标签</h2>
+      <ul class="sk-chips" role="list">
+        {{range .Tags}}<li><a class="sk-chip" href="{{.URL}}"{{if .Selected}} aria-current="true"{{end}}>{{.Name}}<small>{{.Count}}</small></a></li>{{else}}<li class="sk-muted">暂无标签</li>{{end}}
+      </ul>
+    </div>
+  </section>
+  {{if .Filtered}}<p class="sk-archive-filtered">匹配 {{$.Pagination.Total}} 篇 · <a href="{{$.Site.ArchiveURL}}">清除筛选</a></p>{{end}}
+  <section class="sk-archive-list" aria-label="文章列表">
+    {{range .Years}}
+    <details class="sk-year"{{if .Open}} open{{end}}>
+      <summary><span>{{.Year}}</span><small>{{len .Posts}} 篇</small></summary>
+      <ul role="list">
+        {{range .Posts}}
+        <li class="sk-year-item">
+          <time datetime="{{isoDate .PublishedAt}}">{{.DateShort}}</time>
+          <a href="{{.URL}}">{{.Title}}</a>
+          {{if .Sticky}}<span class="sk-badge">置顶</span>{{end}}
+          <span class="sk-year-words">{{.Words}} 字</span>
+        </li>
+        {{end}}
+      </ul>
+    </details>
+    {{else}}<p class="sk-empty">没有匹配的文章。</p>{{end}}
+  </section>
+  {{end}}
+  {{template "pagination" .Pagination}}
+</main>
+{{template "footer" .}}
+</div>
+</body>
+</html>

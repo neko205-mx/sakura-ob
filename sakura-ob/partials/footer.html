@@ -1,0 +1,50 @@
+{{define "footer"}}
+<footer class="sk-footer">
+  <div class="sk-footer-inner">
+    {{with .Slot "footer"}}<div class="sk-widgets sk-footer-widgets">{{template "widgets" .}}</div>{{end}}
+    <p class="sk-footer-text">{{if .Options.footerText}}{{.Options.footerText}}{{else if .Site.Footer}}{{.Site.Footer}}{{else}}{{.Site.Title}}{{end}}</p>
+    {{with .Menus.footer}}<nav class="sk-footer-nav" aria-label="页脚导航">{{template "menu-items" .}}</nav>{{end}}
+    <div class="sk-footer-tools">
+      <button type="button" class="sk-link-btn" data-font hidden>切换字体</button>
+      <a class="sk-link-btn" href="#top">回到顶部</a>
+    </div>
+    {{if .Options.showCredit}}<p class="sk-credit">Sakura OB · 设计致敬 <a href="https://github.com/mashirozx/Sakura" target="_blank" rel="nofollow noopener">Sakura</a></p>{{end}}
+  </div>
+</footer>
+<a class="sk-to-top" href="#top" data-top aria-label="回到顶部" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+</a>
+{{template "icon-sprite"}}
+<dialog class="sk-dialog sk-search-dialog" id="search-modal" aria-label="搜索文章和页面">
+  <div class="sk-dialog-head">
+    <form class="sk-search-form" action="{{.Site.ArchiveURL}}" method="get" role="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input type="search" name="q" placeholder="搜索文章和页面…" aria-label="搜索文章和页面" autocomplete="off">
+      <button type="submit" class="sk-btn">搜索</button>
+    </form>
+    <button type="button" class="sk-dialog-close" data-close aria-label="关闭搜索">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <p class="sk-search-status" role="status" aria-live="polite"></p>
+  <ul class="sk-search-results" role="list"></ul>
+  <a class="sk-search-fallback" href="{{.Site.ArchiveURL}}" data-fallback>浏览归档</a>
+</dialog>
+<dialog class="sk-dialog sk-photo-dialog" id="photo-modal" aria-label="查看大图">
+  <button type="button" class="sk-dialog-close" data-close aria-label="关闭图片">
+    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+  </button>
+  <img alt="">
+</dialog>
+{{with .Slot "sidebar"}}
+<dialog class="sk-dialog sk-widget-drawer" id="widget-drawer" aria-label="侧栏">
+  <div class="sk-drawer-head">
+    <strong>侧栏</strong>
+    <button type="button" class="sk-dialog-close" data-close aria-label="关闭侧栏">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <div class="sk-widgets">{{template "widgets" .}}</div>
+</dialog>
+{{end}}
+{{end}}

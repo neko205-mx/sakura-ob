@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Sakura OB · friends.css
+   Page template "friends": intro, responsive friend-link cards.
+   ========================================================================== */
+
+.sk-main.sk-friends {
+  width: min(1040px, 100% - 2 * var(--sk-gutter));
+  padding-top: clamp(2rem, 5vw, 3rem);
+  padding-bottom: clamp(3rem, 8vw, 4.5rem);
+}
+
+.sk-friends-intro {
+  margin: 0 0 clamp(1.75rem, 4vw, 2.5rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-ui);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+.sk-friends-intro > :first-child { margin-top: 0; }
+.sk-friends-intro > :last-child { margin-bottom: 0; }
+
+.sk-friend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-friend-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.sk-friend-card {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.sk-friend-card:hover,
+.sk-friend-card:focus-visible {
+  color: var(--ink);
+  border-color: var(--accent-ui);
+  background: var(--paper);
+  box-shadow: var(--sk-shadow-sm);
+  transform: translateY(-3px);
+}
+
+.sk-friend-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 48%, var(--surface)) 0%,
+    var(--tint) 100%);
+  color: var(--accent-ui);
+  font: 600 18px/1 var(--serif);
+  text-decoration: none;
+  user-select: none;
+}
+.sk-friend-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sk-friend-info {
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  min-width: 0;
+}
+.sk-friend-info strong {
+  color: var(--heading);
+  font: 600 15px/1.5 var(--serif);
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s ease;
+}
+.sk-friend-card:hover .sk-friend-info strong,
+.sk-friend-card:focus-visible .sk-friend-info strong { color: var(--accent-ui); }
+.sk-friend-info small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.sk-friend-grid > .sk-empty {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .sk-main.sk-friends { padding-top: 1.5rem; }
+  .sk-friends-intro { padding: .85rem 1rem; font-size: 14px; }
+  .sk-friend-grid { gap: .75rem; }
+  .sk-friend-card { padding: .9rem .95rem; gap: .75rem; }
+  .sk-friend-avatar { width: 44px; height: 44px; font-size: 17px; }
+}
+
+@media (hover: none) {
+  .sk-friend-card:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-friend-card:hover,
+  .sk-friend-card:focus-visible { transform: none; }
+}
+
+/* The framework's friend-links format renders its own grid inside .Content.
+   Restyle those cards with the Sakura look instead of duplicating the list. */
+.sk-friends .friend-link-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+}
+.sk-friends .friend-link-grid .friend-link-card {
+  align-items: center;
+  gap: .9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.sk-friends .friend-link-grid .friend-link-card:hover,
+.sk-friends .friend-link-grid .friend-link-card:focus-visible {
+  border-color: var(--accent-ui);
+  background: var(--paper);
+  box-shadow: var(--sk-shadow-sm);
+  transform: translateY(-3px);
+}
+.sk-friends .friend-link-card .friend-link-avatar {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 48%, var(--surface)) 0%,
+    var(--tint) 100%);
+  color: var(--accent-ui);
+  font: 600 18px/1 var(--serif);
+}
+.sk-friends .friend-link-card .friend-link-title {
+  color: var(--heading);
+  font: 600 15px/1.5 var(--serif);
+}
+.sk-friends .friend-link-card .friend-link-description {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+@media (hover: none) {
+  .sk-friends .friend-link-grid .friend-link-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-friends .friend-link-grid .friend-link-card:hover,
+  .sk-friends .friend-link-grid .friend-link-card:focus-visible { transform: none; }
+}

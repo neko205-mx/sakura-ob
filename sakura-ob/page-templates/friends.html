@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"{{.ThemeAttr}}>
+<head>
+{{template "head" .}}
+<title>{{.Page.Title}} - {{.Site.Title}}</title>
+{{.PageStyles}}
+</head>
+<body id="top" class="sk-body sk-friends-page">
+<div data-ob-page>
+{{template "header" .}}
+<section class="sk-banner sk-page-banner">
+  {{with or .Page.Fields.banner .Options.defaultCover}}<img class="sk-banner-img" src="{{.}}" alt="">{{end}}
+  <div class="sk-banner-inner">
+    <h1 class="sk-banner-title">{{.Page.Title}}</h1>
+    {{with .Page.Fields.subtitle}}<p class="sk-banner-sub">{{.}}</p>{{end}}
+  </div>
+</section>
+<main id="content" class="sk-main sk-friends">
+  {{with .Content}}<div class="article-body sk-friends-intro">{{.}}</div>{{end}}
+  {{if not .FriendLinks}}<p class="sk-empty">还没有友链。在页面正文里写 Markdown 链接即可生成卡片。</p>{{end}}
+</main>
+{{template "footer" .}}
+</div>
+</body>
+</html>

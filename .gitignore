@@ -1,0 +1,7 @@
+/sakura/
+/dist/
+/*.zip
+/docs/obblog-navigation-fouc.md
+__pycache__/
+*.pyc
+.DS_Store

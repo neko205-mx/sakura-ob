@@ -1,0 +1,38 @@
+{{define "hero"}}
+<section class="sk-hero sk-hero-{{.Options.heroOverlay}}" id="hero">
+  {{with .Options.heroImage}}<img class="sk-hero-img" src="{{.}}" alt="" fetchpriority="high">{{end}}
+  <div class="sk-hero-content">
+    {{if .Options.greeting}}
+    <h1 class="sk-hero-greeting glitch" data-text="{{.Options.greeting}}">{{.Options.greeting}}</h1>
+    {{else}}
+    <a class="sk-hero-avatar" href="/" aria-label="{{.Site.Title}} 首页">
+      {{with .Options.avatar}}<img src="{{.}}" alt="{{$.Site.Author}}">{{end}}
+    </a>
+    {{end}}
+    {{with .Options.bio}}<p class="sk-hero-bio">{{.}}</p>{{else}}{{with .Site.Description}}<p class="sk-hero-bio">{{.}}</p>{{end}}{{end}}
+    {{with .Options.social}}
+    <ul class="sk-social" role="list">
+      {{range .}}{{if .link}}
+      <li>
+        <a href="{{.link}}" aria-label="{{if .label}}{{.label}}{{else}}链接{{end}}" title="{{if .label}}{{.label}}{{else}}链接{{end}}">
+          {{if eq .icon "github"}}<svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+          {{else if eq .icon "bili"}}<svg class="icon" aria-hidden="true"><use href="#i-bili"></use></svg>
+          {{else if eq .icon "mail"}}<svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+          {{else if eq .icon "rss"}}<svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg>
+          {{else if eq .icon "camera"}}<svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+          {{else if eq .icon "book"}}<svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+          {{else if eq .icon "music"}}<svg class="icon" aria-hidden="true"><use href="#i-music"></use></svg>
+          {{else if eq .icon "user"}}<svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+          {{else}}<svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>{{end}}
+        </a>
+      </li>
+      {{end}}{{end}}
+    </ul>
+    {{end}}
+  </div>
+  <a class="sk-hero-scroll" href="#discovery">
+    <span>{{with .Options.scrollHint}}{{.}}{{else}}向下探索{{end}}</span>
+    <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+  </a>
+</section>
+{{end}}

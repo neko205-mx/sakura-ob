@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"{{.ThemeAttr}}>
+<head>
+{{template "head" .}}
+<title>{{.Site.Title}}{{with .Site.Description}} - {{.}}{{end}}</title>
+{{with .Site.Description}}<meta name="description" content="{{.}}">{{end}}
+</head>
+<body id="top" class="sk-body sk-index">
+<div data-ob-page>
+{{template "header" .}}
+{{if eq .Pagination.Page 1}}
+{{template "hero" .}}
+{{else}}
+<section class="sk-banner sk-banner-plain">
+  <div class="sk-banner-inner">
+    <h1 class="sk-banner-title">{{.Site.Title}}</h1>
+    <p class="sk-banner-meta"><span>第 {{.Pagination.Page}} 页</span><span>共 {{.Pagination.Total}} 篇文章</span></p>
+  </div>
+</section>
+{{end}}
+<main id="content" class="sk-main sk-home">
+  {{if eq .Pagination.Page 1}}
+  {{with .Options.notice}}
+  <aside class="sk-notice" aria-label="公告">
+    <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+    <p>{{.}}</p>
+  </aside>
+  {{end}}
+  {{template "features" .}}
+  {{end}}
+  <section class="sk-discovery" id="discovery" aria-labelledby="discovery-title">
+    <h2 class="sk-section-title" id="discovery-title"><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg>Discovery</h2>
+    <div class="sk-post-list" data-post-list>
+      {{range .Posts}}
+      {{$post := .}}
+      <article class="sk-card" data-post-card>
+        {{with or $post.CoverURL $.Options.defaultCover}}
+        <a class="sk-card-thumb" href="{{$post.URL}}" tabindex="-1" aria-hidden="true"><img src="{{.}}" alt="" loading="lazy"></a>
+        {{else}}
+        <a class="sk-card-thumb sk-card-thumb-empty" href="{{$post.URL}}" tabindex="-1" aria-hidden="true"></a>
+        {{end}}
+        <div class="sk-card-body">
+          <div class="sk-card-date">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            <time datetime="{{isoDate .PublishedAt}}">{{date .PublishedAt}}</time>
+            {{if .Sticky}}<span class="sk-badge">置顶</span>{{end}}
+          </div>
+          <h3 class="sk-card-title"><a href="{{.URL}}">{{.Title}}</a></h3>
+          <div class="sk-card-meta">
+            {{range .Categories}}<a href="{{.URL}}"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>{{.Name}}</a>{{end}}
+            <span><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>{{.Words}} 字</span>
+          </div>
+          {{with .Excerpt}}<p class="sk-card-excerpt">{{.}}</p>{{end}}
+          <div class="sk-card-foot">
+            <span class="sk-card-tags">{{range .Tags}}<a href="{{.URL}}">#{{.Name}}</a>{{end}}</span>
+            <a class="sk-card-more" href="{{.URL}}" aria-label="阅读：{{.Title}}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+        </div>
+      </article>
+      {{else}}
+      <p class="sk-empty">暂无已发布文章。</p>
+      {{end}}
+    </div>
+    {{template "pagination" .Pagination}}
+  </section>
+</main>
+{{template "footer" .}}
+</div>
+</body>
+</html>
