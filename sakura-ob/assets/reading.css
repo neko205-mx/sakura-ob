@@ -151,7 +151,7 @@
 .article-body figure { margin: 1.75rem 0; }
 .article-body figure img { margin: 0 auto; }
 .article-body img { border-radius: 8px; }
-.article-body :is(h2, h3, h4)[id] { scroll-margin-top: calc(var(--sk-header-h) + 1.5rem); }
+.article-body :is(h2, h3, h4)[id] { scroll-margin-top: 0; }
 
 /* Lightbox hook: JS toggles zoom cursor via one of these markers. */
 .article-body img.is-zoomable,

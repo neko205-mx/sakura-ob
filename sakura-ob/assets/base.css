@@ -11,7 +11,6 @@
 
 body.sk-body {
   --sk-font: var(--sans);
-  --sk-header-h: 68px;
   --sk-container: 1120px;
   --sk-gutter: clamp(1.15rem, 4vw, 2.75rem);
   --sk-radius: 10px;
@@ -35,7 +34,13 @@ body.sk-body {
 html[data-sakura-font="serif"] body.sk-body { --sk-font: var(--serif); }
 
 /* Keep in-page anchors clear of the fixed bar. */
-html:has(body.sk-body) { scroll-padding-top: calc(68px + 1.25rem); }
+html:has(body.sk-body) {
+  --sk-header-h: 75px;
+  scroll-padding-top: calc(var(--sk-header-h) + 1.25rem);
+}
+@media (min-width: 861px) {
+  html:has(.sk-header[data-height="compact"]) { --sk-header-h: 60px; }
+}
 
 /* --- Icons ---------------------------------------------------------------- */
 
@@ -178,6 +183,21 @@ html:has(body.sk-body) { scroll-padding-top: calc(68px + 1.25rem); }
 .sk-nav a[aria-current="page"]:hover { background: rgb(255 255 255 / .22); }
 .sk-header.is-solid .sk-nav a[aria-current="page"],
 .sk-header.is-solid .sk-nav a[aria-current="page"]:hover { color: var(--accent-ui); background: var(--tint); }
+
+/* Keep the underline independent of the dropdown chevron. */
+.sk-nav > a, .sk-nav > .sk-menu-group > a { position: relative; }
+.sk-nav > a::before, .sk-nav > .sk-menu-group > a::before {
+  content: "";
+  position: absolute;
+  inset: auto .8rem 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .22s ease-out;
+}
+.sk-nav > a:is(:hover, :focus-visible)::before,
+.sk-nav > .sk-menu-group:is(:hover, :focus-within) > a::before { transform: scaleX(1); }
 
 /* Dropdown groups (primary menu) */
 .sk-menu-group { position: relative; display: inline-flex; align-items: center; }
@@ -344,7 +364,7 @@ html:has(body.sk-body) { scroll-padding-top: calc(68px + 1.25rem); }
 .sk-mobile-nav .sk-submenu a { padding: .48rem .7rem; font-size: 14px; font-weight: 400; }
 
 @media (max-width: 860px) {
-  body.sk-body { --sk-header-h: 60px; }
+  html:has(body.sk-body) { --sk-header-h: 60px; }
   .sk-nav { display: none; }
   .sk-mobile-menu { display: block; }
   .sk-tool { width: 36px; height: 36px; }
@@ -734,7 +754,7 @@ html:has(body.sk-body) { scroll-padding-top: calc(68px + 1.25rem); }
 /* --- Footer ----------------------------------------------------------------- */
 
 .sk-footer {
-  margin-top: clamp(3rem, 8vw, 5rem);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 55%, var(--paper));
   color: var(--muted);
@@ -748,7 +768,7 @@ html:has(body.sk-body) { scroll-padding-top: calc(68px + 1.25rem); }
   gap: .9rem;
   width: min(var(--sk-container), 100% - 2 * var(--sk-gutter));
   margin-inline: auto;
-  padding: clamp(2rem, 5vw, 3rem) 0 clamp(1.75rem, 4vw, 2.5rem);
+  padding: clamp(2.25rem, 5vw, 3.5rem) 0;
   text-align: center;
 }
 .sk-footer-text {

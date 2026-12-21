@@ -1,0 +1,63 @@
+/* Layer new pictures above the old one until the fade finishes. */
+.sk-hero-picture { display: contents; }
+.sk-hero-picture.is-arriving .sk-hero-img {
+  animation: sk-hero-drift 22s ease-out both, sk-hero-reveal .75s ease-out both;
+}
+@keyframes sk-hero-reveal { from { opacity: 0; } to { opacity: 1; } }
+
+.sk-hero-dots::after {
+  background: radial-gradient(circle, rgb(5 10 8 / .52) .85px, transparent 1px) 0 0 / 4px 4px,
+              linear-gradient(rgb(5 10 8 / .22), rgb(5 10 8 / .14), rgb(5 10 8 / .36));
+}
+.sk-hero-grid::after {
+  background: linear-gradient(rgb(5 10 8 / .26) 1px, transparent 1px) 0 0 / 6px 6px,
+              linear-gradient(90deg, rgb(5 10 8 / .26) 1px, transparent 1px) 0 0 / 6px 6px,
+              linear-gradient(rgb(5 10 8 / .22), rgb(5 10 8 / .14), rgb(5 10 8 / .36));
+}
+.sk-hero:not(.sk-hero-none)[data-strength="light"]::after { opacity: .55; }
+.sk-hero:not(.sk-hero-none)[data-strength="strong"]::after { background-color: rgb(5 10 8 / .27); }
+.sk-hero.sk-hero-undertint[data-strength="strong"]::after { background-color: rgb(255 255 255 / .28); }
+
+.sk-hero-controls {
+  position: absolute;
+  z-index: 3;
+  right: var(--sk-gutter);
+  bottom: clamp(1rem, 3vh, 1.9rem);
+  display: flex;
+  gap: .35rem;
+}
+.sk-hero-controls button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .38);
+  border-radius: 50%;
+  background: rgb(10 16 16 / .42);
+  color: #fff;
+  cursor: pointer;
+  font: 600 15px/1 sans-serif;
+  transition: color .2s, background .2s;
+}
+.sk-hero-controls button:is(:hover, :focus-visible) { color: #18211c; background: #fff; }
+.sk-hero-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 600px) {
+  .sk-hero:has(.sk-hero-controls:not([hidden])) .sk-hero-scroll {
+    left: var(--sk-gutter);
+    transform: none;
+    max-width: calc(100% - 2 * var(--sk-gutter) - 144px);
+    white-space: normal;
+    padding-inline: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-hero-picture.is-arriving .sk-hero-img { animation: none; }
+  .sk-hero-controls button { transition: none; }
+}

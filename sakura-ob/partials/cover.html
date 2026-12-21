@@ -1,0 +1,35 @@
+{{/* article-cover: post / options / slot。只在服务端选一次图；所有位置复用同一规则。 */}}
+{{define "article-cover" -}}
+  {{- $src := .post.CoverURL -}}
+  {{- $opt := .options -}}
+  {{- $gallery := $opt.coverGallery -}}
+  {{- $auto := and (eq $opt.coverMode "auto") (eq $opt.defaultCover (asset "images/default-cover.webp")) -}}
+  {{- if and (not $src) $gallery (or $auto (eq $opt.coverMode "gallery")) (eq (len .post.ID) 32) -}}
+    {{/* API 2 无取模函数。ID 的最后一位对应 16 个桶，循环将有效图片依次分配给桶。 */}}
+    {{- $key := index .post.ID 31 -}}
+    {{- $buckets := "0123456789abcdef" -}}
+    {{- range 16 -}}
+      {{- range $gallery -}}
+        {{- if not .image }}{{continue}}{{end -}}
+        {{- if eq (index $buckets 0) $key -}}
+          {{- $src = .image -}}
+          {{- break -}}
+        {{- end -}}
+        {{- $buckets = slice $buckets 1 -}}
+        {{- if not $buckets }}{{break}}{{end -}}
+      {{- end -}}
+      {{- if or $src (not $buckets) (eq (len $buckets) 16) }}{{break}}{{end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with or $src $opt.defaultCover -}}
+    {{- if eq $.slot "banner" -}}
+      <img class="sk-banner-img" src="{{.}}" alt="" fetchpriority="high">
+    {{- else -}}
+      <img src="{{.}}" alt="" loading="lazy">
+    {{- end -}}
+  {{- else -}}
+    {{- if or (eq .slot "card") (eq .slot "related") -}}
+      <div class="sk-cover-placeholder" aria-hidden="true"></div>
+    {{- end -}}
+  {{- end -}}
+{{- end}}

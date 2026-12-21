@@ -1,6 +1,44 @@
+{{define "hero-picture"}}
+<picture class="sk-hero-picture">
+  {{with .mobile}}<source media="(max-width: 860px)" srcset="{{.}}">{{end}}
+  <img class="sk-hero-img" src="{{.image}}" alt="" fetchpriority="high">
+</picture>
+{{end}}
+
 {{define "hero"}}
-<section class="sk-hero sk-hero-{{.Options.heroOverlay}}" id="hero">
-  {{with .Options.heroImage}}<img class="sk-hero-img" src="{{.}}" alt="" fetchpriority="high">{{end}}
+{{$first := .Options.heroImage}}{{$mobile := .Options.heroMobile}}
+{{$gallery := false}}{{$many := false}}
+{{if ne .Options.heroMode "fixed"}}
+  {{range .Options.heroGallery}}{{if .image}}
+    {{if $gallery}}{{$many = true}}{{else}}{{$first = .image}}{{$mobile = .mobile}}{{$gallery = true}}{{end}}
+  {{end}}{{end}}
+{{end}}
+<section class="sk-hero sk-hero-{{.Options.heroOverlay}}" id="hero" data-strength="{{.Options.heroStrength}}"
+  data-mode-hero="{{.Options.heroMode}}" data-interval="{{.Options.heroInterval}}" data-autoplay="{{.Options.heroAutoplay}}"
+  data-fallback-image="{{.Options.heroImage}}" data-fallback-mobile="{{.Options.heroMobile}}">
+  {{if $first}}
+    {{$slide := dict "image" $first "mobile" $mobile}}
+    {{if and $many (eq .Options.heroMode "random")}}
+      <noscript>{{template "hero-picture" $slide}}</noscript>
+    {{else}}{{template "hero-picture" $slide}}{{end}}
+  {{end}}
+  {{if $gallery}}
+  <div hidden>{{range .Options.heroGallery}}{{if .image}}
+    <span data-hero-image="{{.image}}" data-mobile="{{.mobile}}" data-caption="{{.caption}}"></span>
+  {{end}}{{end}}</div>
+  {{if $many}}
+  <div class="sk-hero-controls" role="group" aria-label="首屏背景" hidden>
+    {{if .Options.heroControls}}
+    <button type="button" data-hero-prev aria-label="上一张背景"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg></button>
+    {{end}}
+    {{if .Options.heroAutoplay}}<button type="button" data-hero-play aria-label="暂停轮播">Ⅱ</button>{{end}}
+    {{if .Options.heroControls}}
+    <button type="button" data-hero-next aria-label="下一张背景"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+    {{end}}
+  </div>
+  <span class="sk-hero-status" role="status"></span>
+  {{end}}
+  {{end}}
   <div class="sk-hero-content">
     {{if .Options.greeting}}
     <h1 class="sk-hero-greeting glitch" data-text="{{.Options.greeting}}">{{.Options.greeting}}</h1>

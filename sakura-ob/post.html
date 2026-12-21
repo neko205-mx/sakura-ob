@@ -10,7 +10,7 @@
 <div class="sk-progress" data-progress aria-hidden="true"></div>
 {{template "header" .}}
 <section class="sk-banner sk-post-banner">
-  {{with or .Post.CoverURL .Options.defaultCover}}<img class="sk-banner-img" src="{{.}}" alt="" fetchpriority="high">{{end}}
+  {{template "article-cover" (dict "post" .Post "options" .Options "slot" "banner")}}
   <div class="sk-banner-inner">
     <h1 class="sk-banner-title"{{with .Post.TitleID}} id="{{.}}"{{end}}>{{.Post.Title}}</h1>
     <p class="sk-banner-meta">
@@ -60,16 +60,16 @@
   {{end}}
   {{if .Options.showAdjacent}}{{if or .PreviousPost .NextPost}}
   <nav class="sk-adjacent" aria-label="相邻文章">
-    {{with .PreviousPost}}{{$cover := or .CoverURL $.Options.defaultCover}}
+    {{with .PreviousPost}}
     <a class="sk-adjacent-card" rel="prev" href="{{.URL}}">
-      {{with $cover}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+      {{template "article-cover" (dict "post" . "options" $.Options "slot" "adjacent")}}
       <span class="sk-adjacent-label">← 上一篇</span>
       <strong>{{.Title}}</strong>
     </a>
     {{else}}<span class="sk-adjacent-gap" aria-hidden="true"></span>{{end}}
-    {{with .NextPost}}{{$cover := or .CoverURL $.Options.defaultCover}}
+    {{with .NextPost}}
     <a class="sk-adjacent-card" rel="next" href="{{.URL}}">
-      {{with $cover}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+      {{template "article-cover" (dict "post" . "options" $.Options "slot" "adjacent")}}
       <span class="sk-adjacent-label">下一篇 →</span>
       <strong>{{.Title}}</strong>
     </a>
@@ -92,7 +92,7 @@
     <div class="sk-related-grid">
       {{range .}}
       <a class="sk-related-card" href="{{.URL}}">
-        {{with or .CoverURL $.Options.defaultCover}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+        {{template "article-cover" (dict "post" . "options" $.Options "slot" "related")}}
         <span>
           <strong>{{.Title}}</strong>
           <time datetime="{{isoDate .PublishedAt}}">{{date .PublishedAt}}</time>

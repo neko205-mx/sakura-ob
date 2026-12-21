@@ -5,11 +5,25 @@
       "title": "首屏",
       "fields": [
         {"id": "heroImage", "label": "首屏背景图", "type": "image", "default": "images/hero-spring.webp", "description": "横向风景图，桌面约 16:9，手机按中心裁切。留空时使用渐变背景。"},
-        {"id": "heroOverlay", "label": "首屏遮罩", "type": "select", "default": "dim", "choices": [
-          {"value": "dim", "label": "暗色遮罩"},
-          {"value": "undertint", "label": "浅色遮罩"},
-          {"value": "none", "label": "无遮罩"}
+        {"id":"heroOverlay","label":"首屏遮罩","type":"select","default":"dim","choices":[
+          {"value":"dim","label":"暗色遮罩"}, {"value":"undertint","label":"浅色遮罩"}, {"value":"none","label":"无遮罩"},
+          {"value":"dots","label":"点阵"}, {"value":"grid","label":"网格"}
         ]},
+        {"id":"heroStrength","label":"首屏遮罩强度","type":"select","default":"normal","choices":[
+          {"value":"light","label":"轻"}, {"value":"normal","label":"标准"}, {"value":"strong","label":"强"}
+        ]},
+        {"id":"heroMobile","label":"移动端首屏背景图","type":"image","default":"","description":"屏宽不超过 860px 时使用；留空沿用首屏背景图。"},
+        {"id":"heroMode","label":"首屏背景模式","type":"select","default":"fixed","choices":[
+          {"value":"fixed","label":"固定首屏图"}, {"value":"sequence","label":"图库 · 顺序"}, {"value":"random","label":"图库 · 随机"}
+        ]},
+        {"id":"heroGallery","label":"首屏图库","type":"repeater","maxItems":12,"default":[],"description":"顺序模式从第一张开始，随机模式随机首图与轮播。未填桌面图的条目忽略；空库回退到固定首屏图。","fields":[
+          {"id":"image","label":"桌面图","type":"image","default":""},
+          {"id":"mobile","label":"移动图（可选）","type":"image","default":""},
+          {"id":"caption","label":"图片说明（可选）","type":"text","default":""}
+        ]},
+        {"id":"heroControls","label":"显示首屏前后切换按钮","type":"boolean","default":true},
+        {"id":"heroAutoplay","label":"首屏图库自动轮播","type":"boolean","default":false,"description":"至少两张图片时生效，减少动态效果时停用。"},
+        {"id":"heroInterval","label":"首屏轮播间隔（秒）","type":"number","integer":true,"min":5,"max":120,"default":12},
         {"id": "greeting", "label": "大字问候", "type": "text", "default": "", "description": "填写后代替头像显示在首屏中央；留空显示头像。"},
         {"id": "avatar", "label": "头像", "type": "image", "default": "images/avatar.webp"},
         {"id": "bio", "label": "简介", "type": "textarea", "default": "", "description": "留空时使用站点描述。"},
@@ -35,6 +49,16 @@
       "id": "home",
       "title": "首页",
       "fields": [
+        {"id": "homeWidth", "label": "首页布局宽度", "type": "select", "default": "800", "choices": [
+          {"value": "800", "label": "原版 · 800px"}, {"value": "920", "label": "舒适 · 920px"}, {"value": "1060", "label": "宽屏 · 1060px"}
+        ]},
+        {"id": "headerHeight", "label": "桌面导航高度", "type": "select", "default": "standard", "choices": [
+          {"value": "standard", "label": "标准 · 75px"}, {"value": "compact", "label": "紧凑 · 60px"}
+        ]},
+        {"id": "cardSide", "label": "文章卡片排列", "type": "select", "default": "alternate", "choices": [
+          {"value": "alternate", "label": "左右交错"}, {"value": "left", "label": "图片居左"}, {"value": "right", "label": "图片居右"}
+        ]},
+        {"id": "cardMotion", "label": "卡片入场动效", "type": "boolean", "default": true},
         {"id": "notice", "label": "公告", "type": "textarea", "default": "", "description": "仅首页第一页显示；留空隐藏。"},
         {"id": "featureTitle", "label": "聚焦栏目标题", "type": "text", "default": "精选"},
         {"id": "featureMode", "label": "聚焦卡片来源", "type": "select", "default": "tag", "choices": [
@@ -56,6 +80,34 @@
       "title": "阅读",
       "fields": [
         {"id": "defaultCover", "label": "默认封面", "type": "image", "default": "images/default-cover.webp", "description": "文章没有封面时用于列表和横幅。"},
+        {
+          "id": "coverMode",
+          "label": "无封面文章配图",
+          "type": "select",
+          "default": "auto",
+          "description": "自动模式仅在默认封面为内置原图时使用图库，保留旧版自定义封面或留空的选择。",
+          "choices": [
+            {"value": "auto", "label": "自动（兼容旧版）"},
+            {"value": "gallery", "label": "优先使用图库"},
+            {"value": "single", "label": "仅用默认封面"}
+          ]
+        },
+        {
+          "id": "coverGallery",
+          "label": "文章封面图库",
+          "type": "repeater",
+          "maxItems": 16,
+          "description": "按文章 ID 稳定选图，跳过空行。更改图片顺序或数量会影响分配；无可用图片时使用默认封面。",
+          "default": [
+            {"image": "images/default-cover.webp"},
+            {"image": "images/hero-spring.webp"},
+            {"image": "images/hero-sea.webp"},
+            {"image": "images/hero-night.webp"}
+          ],
+          "fields": [
+            {"id": "image", "label": "封面图片", "type": "image", "default": ""}
+          ]
+        },
         {"id": "showOutline", "label": "显示文章目录", "type": "boolean", "default": true},
         {"id": "showAdjacent", "label": "显示上一篇 / 下一篇", "type": "boolean", "default": true},
         {"id": "showRelated", "label": "显示相关文章", "type": "boolean", "default": true},

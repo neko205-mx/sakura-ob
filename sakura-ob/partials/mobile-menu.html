@@ -1,0 +1,31 @@
+{{define "mobile-menu"}}
+<details class="sk-mobile-menu">
+  <summary class="sk-tool" aria-label="导航菜单" title="菜单">
+    <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+  </summary>
+  <template data-mobile-toggle>
+    <button type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+  </template>
+  <nav class="sk-mobile-nav" aria-label="移动端导航">
+    <div class="sk-mobile-profile" hidden>
+      <button type="button" data-mobile-close aria-label="关闭菜单"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      {{with .Options.avatar}}<img src="{{.}}" alt="" width="72" height="72" loading="lazy">{{end}}
+      <strong>{{.Site.Title}}</strong>
+      {{with or .Options.bio .Site.Description}}<p>{{.}}</p>{{end}}
+    </div>
+    {{if not .PrimaryBound}}
+    <a href="/"{{if eq .View "index"}} aria-current="page"{{end}}>首页</a>
+    <a href="{{.Site.ArchiveURL}}"{{if .Archive}} aria-current="page"{{end}}>归档</a>
+    {{end}}
+    {{template "menu-items" .Menus.primary}}
+    <a href="{{.Site.ArchiveURL}}" data-search><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg> 搜索文章</a>
+    {{with .Options.social}}
+    <div class="sk-mobile-social" hidden>
+      {{range .}}{{if .link}}
+      <a href="{{.link}}" aria-label="{{or .label "链接"}}" title="{{or .label "链接"}}"><svg class="icon" aria-hidden="true"><use href="#i-{{or .icon "link"}}"></use></svg></a>
+      {{end}}{{end}}
+    </div>
+    {{end}}
+  </nav>
+</details>
+{{end}}

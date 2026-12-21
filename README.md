@@ -30,7 +30,7 @@
 在下载目录执行，容器名按实际情况调整。更新前请先备份旧主题目录。
 
 ```sh
-unzip sakura-ob-v1.0.0.zip
+unzip sakura-ob-v1.1.0.zip
 podman exec obblog mkdir -p /data/themes
 tar cf - sakura-ob | podman exec -i obblog tar xf - -C /data/themes
 ```
@@ -39,6 +39,15 @@ tar cf - sakura-ob | podman exec -i obblog tar xf - -C /data/themes
 
 在「主题设置」中填写简介、社交链接和公告。精选区默认显示带「精选」标签的文章，也可以改为手动配置最多三张卡片。时光轴与友链需新建独立页，选择相应模板并发布，再添加到导航菜单。演示截图使用测试内容，安装包不含文章或站点数据。
 
+## v1.1.0 配置与升级
+
+- 首页宽度默认改为 800px；原版用户若想保留宽屏效果，请在首页设置选择 1060px。还可选 920px、卡片图片方向、入场动效以及 75/60px 桌面顶栏。
+- 首屏默认仍用固定图。选「图库 · 顺序」或「图库 · 随机」，添加至少两张桌面图即可切换；可为各张设置移动图。自动轮播默认关闭。点阵、网格等遮罩可调强度。
+- 文章封面优先用文章自己的图片。自动模式复用内置的四张图，为无封面文章按 ID 稳定选图；旧自定义默认图或留空的配置不变。选「仅用默认封面」可关闭分配。改变图库顺序或数量会改变分配。
+- 移动导航支持侧滑关闭、子菜单及搜索。关闭脚本后仍可用原生菜单。
+
+[更新记录](CHANGELOG.md) · [开发计划](docs/ROADMAP.md) · [移动菜单预览](docs/screenshots/mobile-menu.png)
+
 ## 开发
 
-主题源码位于 [sakura-ob/](sakura-ob/)。将 obblog 仓库放在本仓库同级目录，或通过 `OBBLOG_DIR` 指定路径。准备好 Go 依赖后执行 `tests/fixture/run.sh`。浏览器验收需 Python、Playwright 和 Chromium，详见[测试说明](docs/DESIGN.md#10-验收与测试)。插画生成脚本 [gen_images.py](tools/gen_images.py) 依赖 Pillow 和 NumPy，仅重新生成图片时需要。
+主题源码位于 [sakura-ob/](sakura-ob/)。将 obblog 仓库放在本仓库同级目录，或通过 `OBBLOG_DIR` 指定路径。安装 Playwright 和 Chromium 后可执行 `python3 tests/run.py` 一键验收。只跑 Go 集成测试时，准备好 Go 依赖后执行 `tests/fixture/run.sh`。浏览器验收需 Python、Playwright 和 Chromium，详见[测试说明](docs/DESIGN.md#10-验收与测试)。插画生成脚本 [gen_images.py](tools/gen_images.py) 依赖 Pillow 和 NumPy，仅重新生成图片时需要。

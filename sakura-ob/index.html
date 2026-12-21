@@ -6,7 +6,7 @@
 {{with .Site.Description}}<meta name="description" content="{{.}}">{{end}}
 </head>
 <body id="top" class="sk-body sk-index">
-<div data-ob-page>
+<div data-ob-page data-layout="{{.Options.homeWidth}}" data-picture="{{.Options.cardSide}}" data-motion="{{.Options.cardMotion}}">
 {{template "header" .}}
 {{if eq .Pagination.Page 1}}
 {{template "hero" .}}
@@ -32,13 +32,8 @@
     <h2 class="sk-section-title" id="discovery-title"><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg>Discovery</h2>
     <div class="sk-post-list" data-post-list>
       {{range .Posts}}
-      {{$post := .}}
       <article class="sk-card" data-post-card>
-        {{with or $post.CoverURL $.Options.defaultCover}}
-        <a class="sk-card-thumb" href="{{$post.URL}}" tabindex="-1" aria-hidden="true"><img src="{{.}}" alt="" loading="lazy"></a>
-        {{else}}
-        <a class="sk-card-thumb sk-card-thumb-empty" href="{{$post.URL}}" tabindex="-1" aria-hidden="true"></a>
-        {{end}}
+        <a class="sk-card-thumb" href="{{.URL}}" tabindex="-1" aria-hidden="true">{{template "article-cover" (dict "post" . "options" $.Options "slot" "card")}}</a>
         <div class="sk-card-body">
           <div class="sk-card-date">
             <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>

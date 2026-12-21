@@ -1,0 +1,15 @@
+/* 横幅、精选、上下篇已有自己的渐变底；普通卡片和相关文章补齐空图占位。 */
+.sk-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 46%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 58%, var(--surface)), var(--tint));
+}
+.sk-related-card > .sk-cover-placeholder {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 520px) {
+  .sk-related-card > .sk-cover-placeholder { aspect-ratio: 16 / 8; }
+}

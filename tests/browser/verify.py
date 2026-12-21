@@ -70,6 +70,15 @@ async def fallbacks(browser):
     page = await browser.new_page(java_script_enabled=False)
     watch(page, "no-js")
     await page.goto(BASE + "/")
+    gallery = await page.locator('[data-post-card] .sk-card-thumb img').evaluate_all(
+        "els => els.map(el => [el.closest('a').href,el.src]).filter(([,url])=>url.includes('/theme-assets/'))"
+    )
+    check(len({url for _, url in gallery}) > 1, "no JS: stable cover selection uses multiple images")
+    if gallery:
+        article, image = gallery[-1]
+        await page.goto(article)
+        check(await page.locator('.sk-banner-img').evaluate('el => el.src') == image, 'no JS: same image on card and article')
+        await page.goto(BASE + '/')
     await page.click('[data-pagination] [rel=next]')
     check(await page.locator('[data-pagination] [rel=prev]').is_visible(), "no JS: next page")
     await page.click(".sk-tools [data-search]")
@@ -83,6 +92,11 @@ async def fallbacks(browser):
     watch(page, "fallbacks")
     await page.goto(BASE + "/")
     await page.wait_for_selector('.sk-load-more')
+    await page.route('**/hero-sea.webp', lambda route: route.fulfill(content_type='image/webp', body='broken'))
+    await page.click('[data-hero-next]')
+    await page.locator('.sk-hero-status:has-text("失败")').wait_for(state='attached')
+    check(await page.locator('.sk-hero-img').evaluate('el => el.naturalWidth > 0 && el.src.endsWith("hero-spring.webp")'), 'failed slide keeps old picture')
+    await page.unroute('**/hero-sea.webp')
     await page.click('.sk-tools [data-search]')
     await page.fill('#search-modal input[type=search]', '江之电')
     await page.keyboard.press('Escape')
@@ -131,6 +145,12 @@ async def desktop(browser):
     await shot(page, "desktop-home.png")
     await shot(page, "desktop-home-full.png", full_page=True)
 
+    await page.click('[data-hero-next]')
+    await page.locator('.sk-hero-img[src$="hero-sea.webp"]').first.wait_for()
+    await page.locator('.sk-hero-img[src$="hero-spring.webp"]').wait_for(state='detached')
+    await page.click('[data-hero-prev]')
+    await page.locator('.sk-hero-img[src$="hero-sea.webp"]').wait_for(state='detached')
+    check(await page.locator('.sk-hero-img').evaluate('el => el.naturalWidth > 0'), 'gallery: forward and back with decoded images')
     await page.evaluate("window.scrollTo(0, 400)")
     await page.locator('[data-header].is-solid').first.wait_for(state="attached")
     check(True, "home: header becomes solid after scroll")
@@ -307,6 +327,7 @@ async def mobile(browser):
     await page.goto(BASE + "/", wait_until="networkidle")
     await page.wait_for_selector("[data-post-card]")
     await no_overflow(page, "mobile home")
+    check(await page.locator('.sk-hero-img').evaluate('el => el.currentSrc.endsWith("hero-night.webp")'), 'gallery: mobile source')
     await shot(page, "mobile-home.png")
     await shot(page, "mobile-home-full.png", full_page=True)
 
@@ -358,6 +379,50 @@ async def mobile(browser):
     await context.close()
 
 
+async def responsive(browser):
+    print("\n== responsive layouts and navigation ==")
+    page = await browser.new_page(reduced_motion="reduce")
+    watch(page, "responsive")
+    await page.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw new Error('disabled')}})")
+    await page.goto(BASE + '/', wait_until='networkidle')
+    for width in [320, 430, 768, 769, 860, 861, 1099, 1100, 1280, 1920]:
+        await page.set_viewport_size({'width': width, 'height': 830})
+        await no_overflow(page, f'home {width}')
+        metrics = await page.evaluate("""() => ({
+          header: document.querySelector('[data-header]').offsetHeight,
+          card: document.querySelector('[data-post-card]').offsetWidth,
+          visible: getComputedStyle(document.querySelector('[data-post-card]')).opacity
+        })""")
+        check(metrics['header'] == (60 if width <= 860 else 75) and metrics['card'] <= 800
+              and metrics['visible'] == '1', f'layout {width}: {metrics}')
+    await page.click('[data-mode]')
+    check(await page.locator('[data-mode]').get_attribute('data-mode-state') == 'light', 'storage disabled: palette still changes')
+    await page.set_viewport_size({'width': 390, 'height': 844})
+    toggle = page.locator('.sk-mobile-menu > summary')
+    await toggle.click()
+    await page.keyboard.press('Escape')
+    await page.locator('.sk-mobile-menu[open]').wait_for(state='detached')
+    check(await toggle.evaluate('el => document.activeElement === el'), 'drawer: returns focus')
+    await toggle.click()
+    await page.set_viewport_size({'width': 1200, 'height': 840})
+    await page.locator('.sk-mobile-menu[open]').wait_for(state='detached')
+    check(await page.locator('dialog[open]').count() == 0, 'drawer: resizing releases modal')
+    await page.evaluate("""() => {
+      window.badFrames = 0;
+      function frame() {
+        if (getComputedStyle(document.querySelector('[data-header]')).position !== 'fixed') window.badFrames++;
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }""")
+    for path in ['/archives', '/pages/about', '/pages/friends', '/']:
+        await page.evaluate('url => window.OBTheme.navigate(url)', path)
+        await page.wait_for_url(BASE + path)
+        await page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+    check(await page.evaluate('window.badFrames') == 0, 'navigation: header stays fixed across views')
+    await page.close()
+
+
 async def main():
     if not BASE or not POST:
         sys.exit("set SAKURA_URL and SAKURA_POST (see SAKURA_SERVE=1 tests/fixture/run.sh)")
@@ -368,6 +433,7 @@ async def main():
             await fallbacks(browser)
             await desktop(browser)
             await mobile(browser)
+            await responsive(browser)
         finally:
             await browser.close()
     if console_errors:

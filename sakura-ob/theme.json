@@ -1,6 +1,6 @@
 {
   "name": "Sakura OB · 花信",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "复刻 Sakura 主题的视觉与阅读体验：全屏首屏、透明导航、交错图文卡片、横幅文章页、目录、加载更多与实时搜索。",
   "apiVersion": 2,
   "settings": "settings.json",
@@ -45,7 +45,13 @@
     {"type": "style", "path": "home.css", "views": ["index"]},
     {"type": "style", "path": "reading.css", "views": ["post", "page"]},
     {"type": "style", "path": "archive.css", "views": ["archive", "category", "tag", "search", "author", "404"]},
+    {"type": "style", "path": "cover.css", "views": ["index", "post"]},
+    {"type": "style", "path": "hero.css", "views": ["index"]},
+    {"type": "style", "path": "mobile.css"},
     {"type": "module", "path": "js/site.mjs"},
+    {"type": "module", "path": "js/mobile.mjs"},
+    {"type": "module", "path": "js/hero.mjs", "views": ["index"]},
+    {"type": "module", "path": "js/motion.mjs", "views": ["index"]},
     {"type": "module", "path": "js/home.mjs", "views": ["index"]},
     {"type": "module", "path": "js/reader.mjs", "views": ["post", "page"]}
   ]

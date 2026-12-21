@@ -9,7 +9,7 @@
       <div class="sk-feature-grid">
         {{range .}}
         <a class="sk-feature" href="{{.URL}}">
-          <img src="{{or .CoverURL $.Options.defaultCover}}" alt="" loading="lazy">
+          {{template "article-cover" (dict "post" . "options" $.Options "slot" "feature")}}
           <span class="sk-feature-info">
             <strong>{{.Title}}</strong>
             {{with .Excerpt}}<small>{{.}}</small>{{end}}

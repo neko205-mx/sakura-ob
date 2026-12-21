@@ -208,7 +208,7 @@ func TestSakuraOB(t *testing.T) {
 		return check(path, 200, append(tokens, "data-ob-page", "/theme-client.mjs", "/theme-assets/"+theme+"/")...)
 	}
 
-	home := page("/", notice, "id=\"hero\"", "sk-hero", "sk-feature-grid", "data-post-card", "sk-card", "https://github.com/", "春天的海", "sk-card-excerpt")
+	home := page("/", notice, `data-layout="800"`, `data-height="standard"`, `data-mode-hero="fixed"`, "id=\"hero\"", "sk-hero", "sk-feature-grid", "data-post-card", "sk-card", "https://github.com/", "春天的海", "sk-card-excerpt")
 	if !strings.Contains(home, `href="`+posts[0].URL+`"`) || !strings.Contains(home, `rel="next"`) || strings.Contains(home, "sk-reading") || !strings.Contains(home, "home.css") || !strings.Contains(home, "home.mjs") {
 		t.Fatalf("home page structure unexpected")
 	}
@@ -223,8 +223,8 @@ func TestSakuraOB(t *testing.T) {
 	if !strings.Contains(postBody, "reading.css") || !strings.Contains(postBody, "reader.mjs") || strings.Contains(postBody, "home.css") {
 		t.Fatal("post view resources unexpected")
 	}
-	// A post without a cover falls back to the theme's default cover.
-	noCover := page(posts[23].URL, "没有封面的长标题文章", "default-cover.webp", "sk-post-banner", "sk-license")
+	// A post without a cover is assigned to one of four stable gallery slots.
+	noCover := page(posts[23].URL, "没有封面的长标题文章", `class="sk-banner-img" src="/theme-assets/sakura-ob/images/`, "sk-post-banner", "sk-license")
 	if !strings.Contains(noCover, "sk-adjacent") {
 		t.Fatal("no-cover post missing adjacent navigation")
 	}
@@ -286,11 +286,27 @@ func TestSakuraOB(t *testing.T) {
 
 	// Manual feature cards use the repeater and do not require a tag query.
 	state := readThemeSettings(t, h, theme)
+	compact := admin("POST", "/admin/theme-preview/"+theme+"?path=/", map[string]any{
+		"revision": state.Revision,
+		"values": map[string]any{"homeWidth": "1060", "cardSide": "left", "cardMotion": false,
+			"heroMode": "random", "heroGallery": []map[string]string{}, "headerHeight": "compact"},
+	}, 200)
+	for _, want := range []string{`data-layout="1060"`, `data-picture="left"`, `data-motion="false"`, `data-height="compact"`, "hero-spring.webp"} {
+		if !strings.Contains(compact, want) {
+			t.Fatalf("compact preview missing %q", want)
+		}
+	}
+	page("/", `data-layout="800"`)
 	admin("PUT", "/admin/api/themes/"+theme+"/settings", map[string]any{"revision": state.Revision, "values": map[string]any{
 		"notice":      notice,
 		"bio":         "住在海边的人，喜欢电车、胶片和慢慢写的字。",
 		"scrollHint":  "往下看看",
 		"featureMode": "manual",
+		"heroMode":    "sequence", "heroOverlay": "dots",
+		"heroGallery": []map[string]string{
+			{"image": "images/hero-spring.webp", "mobile": "images/hero-night.webp", "caption": "春日"},
+			{"image": "images/hero-sea.webp", "caption": "海岸"},
+		},
 		"features": []map[string]string{
 			{"title": "手排推荐一", "description": "手动填写的聚焦卡片", "image": "images/hero-sea.webp", "link": "/archives"},
 			{"title": "手排推荐二", "description": "第二张卡片", "image": "images/hero-night.webp", "link": "/pages/about"},
@@ -301,7 +317,7 @@ func TestSakuraOB(t *testing.T) {
 			{"label": "关于我", "link": "/pages/about", "icon": "user"},
 		},
 	}}, 200)
-	manual := page("/", "手排推荐一", "手排推荐二", "/theme-assets/"+theme+"/images/hero-sea.webp")
+	manual := page("/", "data-hero-next", "sk-hero-dots", "手排推荐一", "手排推荐二", "/theme-assets/"+theme+"/images/hero-sea.webp")
 	if !strings.Contains(manual, "sk-feature-grid") {
 		t.Fatal("manual features not rendered")
 	}
