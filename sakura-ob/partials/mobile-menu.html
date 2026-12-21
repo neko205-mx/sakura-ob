@@ -19,6 +19,7 @@
     {{end}}
     {{template "menu-items" .Menus.primary}}
     <a href="{{.Site.ArchiveURL}}" data-search><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg> 搜索文章</a>
+    {{if .Options.showAppearance}}<button type="button" data-appearance hidden aria-haspopup="dialog" aria-controls="appearance-modal">外观设置</button>{{end}}
     {{with .Options.social}}
     <div class="sk-mobile-social" hidden>
       {{range .}}{{if .link}}

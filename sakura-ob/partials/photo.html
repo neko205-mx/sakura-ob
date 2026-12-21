@@ -1,0 +1,18 @@
+{{define "photo"}}
+<dialog class="sk-dialog sk-photo-dialog" id="photo-modal" aria-label="浏览正文图片">
+  <button type="button" class="sk-dialog-close" data-close aria-label="关闭图片">
+    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+  </button>
+  <button type="button" class="sk-photo-step" data-photo-prev hidden aria-label="上一张" aria-keyshortcuts="ArrowLeft">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+  </button>
+  <img alt="">
+  <button type="button" class="sk-photo-step" data-photo-next hidden aria-label="下一张" aria-keyshortcuts="ArrowRight">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+  </button>
+  <div class="sk-photo-info" role="status" aria-atomic="true">
+    <span data-photo-count></span>
+    <span data-photo-caption></span>
+  </div>
+</dialog>
+{{end}}

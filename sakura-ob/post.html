@@ -30,6 +30,7 @@
   <div class="sk-reading-grid{{if and .Options.showOutline .Headings}} has-outline{{end}}">
     <article class="sk-article">
       <div class="article-body">{{.Content}}</div>
+      {{template "actions" .}}
       <footer class="sk-post-footer">
         {{with .Post.Categories}}
         <div class="sk-post-cats" aria-label="文章分类">

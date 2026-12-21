@@ -12,30 +12,14 @@
 //   html[data-sakura-font="serif"]  宋体；移除该属性即黑体
 //   dialog.sk-dialog[open]       由浏览器 :modal 伪类控制遮罩，无需额外类名
 
-const MODE_KEY = "sakura:mode";
-const FONT_KEY = "sakura:font";
-const MODES = ["site", "light", "dark"];
-const MODE_LABELS = { site: "跟随站点", light: "浅色", dark: "深色" };
 const SEARCH_DEBOUNCE = 180;
 
 // 关闭按钮与遮罩点击每次挂载只绑定一次
 const wiredDialogs = new WeakSet();
 
-export function mount({ root, signal, config, query }) {
-  const html = document.documentElement;
-  const preview = Boolean(config.preview);
+export function mount({ root, signal, query }) {
   // 统一绑定监听器：signal abort 时自动移除
   const on = (node, type, handler, options) => node.addEventListener(type, handler, { ...options, signal });
-
-  // 访客偏好：预览模式既不读取也不写入 localStorage
-  function readPreference(key) {
-    if (preview) return null;
-    try { return localStorage.getItem(key); } catch { return null; }
-  }
-  function writePreference(key, value) {
-    if (preview) return;
-    try { localStorage.setItem(key, value); } catch { /* 存储被禁用时只在本次页面生效 */ }
-  }
 
   // ---------------------------------------------------------------------------
   // 顶栏状态 + 回到顶部显示：共用一个 passive 滚动监听和 rAF 节流
@@ -69,7 +53,7 @@ export function mount({ root, signal, config, query }) {
     // 脚本可用时平滑滚动；脚本关闭时保留 href="#top" 的原生跳转
     on(topButton, "click", event => {
       event.preventDefault();
-      const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = document.documentElement.dataset.sakuraMotion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     });
   }
@@ -281,57 +265,6 @@ export function mount({ root, signal, config, query }) {
     });
   }
   signal.addEventListener("abort", stopSearch, { once: true });
-
-  // ---------------------------------------------------------------------------
-  // 深浅色：站点 → 浅色 → 深色 → 站点
-  // ---------------------------------------------------------------------------
-  // 记录站点原始配色（auto 时为空字符串）。html 在局部换页时保持不变，因此只记录一次。
-  html.dataset.sakuraSiteMode ??= html.dataset.theme || "";
-  const siteMode = html.dataset.sakuraSiteMode;
-  const modeButton = root.querySelector("[data-mode]");
-  if (modeButton) {
-    const saved = readPreference(MODE_KEY);
-    let mode = MODES.includes(saved) ? saved : "site";
-    const applyMode = () => {
-      const value = mode === "site" ? siteMode : mode;
-      if (value) html.dataset.theme = value;
-      else delete html.dataset.theme; // 跟随站点且站点为自动配色：不写 data-theme
-      modeButton.dataset.modeState = mode;
-      const label = MODE_LABELS[mode];
-      modeButton.setAttribute("aria-label", `切换深浅色，当前：${label}`);
-      modeButton.title = `切换深浅色，当前：${label}`;
-    };
-    modeButton.hidden = false;
-    on(modeButton, "click", () => {
-      mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
-      writePreference(MODE_KEY, mode);
-      applyMode();
-    });
-    applyMode();
-  }
-
-  // ---------------------------------------------------------------------------
-  // 字体：黑体（无属性）↔ 宋体（html[data-sakura-font="serif"]）
-  // ---------------------------------------------------------------------------
-  const fontButton = root.querySelector("[data-font]");
-  if (fontButton) {
-    let font = readPreference(FONT_KEY) === "serif" ? "serif" : "sans";
-    const applyFont = () => {
-      if (font === "serif") html.dataset.sakuraFont = "serif";
-      else delete html.dataset.sakuraFont;
-      const label = font === "serif" ? "宋体" : "黑体";
-      fontButton.textContent = `字体：${label}`;
-      fontButton.setAttribute("aria-label", `切换字体，当前：${label}`);
-      fontButton.title = `切换字体，当前：${label}`;
-    };
-    fontButton.hidden = false;
-    on(fontButton, "click", () => {
-      font = font === "serif" ? "sans" : "serif";
-      writePreference(FONT_KEY, font);
-      applyFont();
-    });
-    applyFont();
-  }
 
   // ---------------------------------------------------------------------------
   // 侧栏抽屉：只有模板输出了 #widget-drawer 才显示按钮

@@ -49,7 +49,7 @@ export function mount({ root, signal }) {
   on(narrow, "change", close);
   // Capture first, so the search dialog opens *after* native focus restoration.
   on(dialog, "click", event => {
-    if (event.target === dialog || event.target.closest("a[href], [data-mobile-close]")) close();
+    if (event.target === dialog || event.target.closest("a[href], [data-mobile-close], [data-appearance]")) close();
   }, { capture: true });
 
   let start;

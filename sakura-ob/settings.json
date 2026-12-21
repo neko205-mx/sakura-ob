@@ -40,6 +40,10 @@
             {"value": "camera", "label": "相册"},
             {"value": "book", "label": "阅读"},
             {"value": "music", "label": "音乐"},
+            {"value": "telegram", "label": "Telegram"},
+            {"value": "video", "label": "视频频道"},
+            {"value": "chat", "label": "社群"},
+            {"value": "podcast", "label": "播客"},
             {"value": "user", "label": "个人"}
           ]}
         ]}
@@ -116,6 +120,33 @@
         {"id": "copyCode", "label": "代码块复制按钮", "type": "boolean", "default": true},
         {"id": "lightbox", "label": "点击正文图片放大", "type": "boolean", "default": true},
         {"id": "loadMore", "label": "首页加载更多", "type": "boolean", "default": true, "description": "关闭后使用普通的上一页 / 下一页。"}
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "分享与赞赏",
+      "fields": [
+        {"id":"showShare","label":"显示文章分享","type":"boolean","default":true,"description":"支持复制文章链接、Markdown 链接；设备支持时还可调用系统分享。"},
+        {"id":"showReward","label":"显示文章赞赏","type":"boolean","default":false,"description":"至少设置一张收款码或一个赞助链接才会显示。主题仅展示图片和链接，不处理交易。"},
+        {"id":"rewardLabel","label":"赞赏按钮文字","type":"text","default":"赞赏"},
+        {"id":"rewardText","label":"赞赏说明","type":"textarea","default":"感谢你的支持！"},
+        {"id":"rewardWechat","label":"微信收款码","type":"image","default":""},
+        {"id":"rewardAlipay","label":"支付宝收款码","type":"image","default":""},
+        {"id":"rewardLink","label":"赞助链接","type":"url","default":""}
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "访客外观",
+      "fields": [
+        {"id":"showAppearance", "label":"显示外观工具箱", "type":"boolean", "default":true},
+        {"id":"enablePetals", "label":"允许访客开启樱花飘落", "type":"boolean", "default":true, "description":"默认不播放，访客主动开启后生效。"},
+        {"id":"defaultBackground", "label":"页面默认背景", "type":"select", "default":"plain", "choices":[
+          {"value":"plain","label":"素白"}, {"value":"pink","label":"樱粉"},
+          {"value":"sky","label":"晴空"}, {"value":"bamboo","label":"青竹"},
+          {"value":"paper","label":"暖纸"}, {"value":"dots","label":"点阵"},
+          {"value":"grid","label":"方格"}, {"value":"blossom","label":"花信"}
+        ]}
       ]
     },
     {

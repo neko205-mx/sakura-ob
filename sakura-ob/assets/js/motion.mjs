@@ -12,15 +12,15 @@ export function mount({ root, signal }) {
     (!visited.size && performance.getEntriesByType("navigation")[0]?.type === "back_forward");
   visited.add(page);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduced.matches) return;
+  const disabled = () => reduced.matches || document.documentElement.dataset.sakuraMotion === 'off';
 
   // Only observe the new batch after a return, not the restored list.
   const observer = new IntersectionObserver(entries => {
-    if (signal.aborted || reduced.matches) return;
+    if (signal.aborted) return;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
-      entry.target.classList.add("sk-enter");
+      if (!disabled()) entry.target.classList.add("sk-enter");
     }
   }, { rootMargin: "0px 0px 32px" });
 
@@ -40,7 +40,7 @@ export function mount({ root, signal }) {
   // Only enhance late image loads. Cached images and the hero stay untouched.
   if (!returning) {
     root.addEventListener("load", ({ target }) => {
-      if (!reduced.matches && target.matches?.(".sk-feature > img, .sk-card-thumb img")) {
+      if (!disabled() && target.matches?.(".sk-feature > img, .sk-card-thumb img")) {
         target.classList.add("sk-image-loaded");
       }
     }, { signal, capture: true });

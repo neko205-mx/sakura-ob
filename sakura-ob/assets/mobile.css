@@ -94,3 +94,17 @@ html:has(.sk-mobile-drawer[open]) { overflow: hidden; }
   padding-top: .6rem;
   border-top: 1px solid var(--line);
 }
+
+.sk-mobile-nav button[data-appearance] {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: .75rem;
+  display: flex;
+  align-items: center;
+  border-radius: .5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

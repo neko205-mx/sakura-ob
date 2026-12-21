@@ -51,6 +51,8 @@ const sakuraStory = `从藤泽出发时，薄雾还没散。绿皮电车开进�
 
 返程时，我换到了另一侧的座位。玻璃上映着橙色的灯和远处渐渐暗下来的海。那本在车上读完的书，后来也写进了 [[story-02|夜色里的笔记]]。
 
+![[hero-night.webp]]
+
 %% COMMENT_NOT_PUBLIC %%
 `
 
@@ -63,7 +65,11 @@ func TestSakuraOB(t *testing.T) {
 	a, vault, data := publishFixture(t)
 	h := testHandler(t, a)
 	root := filepath.Join(data, "themes", theme)
-	if err := os.CopyFS(root, os.DirFS(src)); err != nil {
+	initial := os.Getenv("SAKURA_UPGRADE_FROM")
+	if initial == "" {
+		initial = src
+	}
+	if err := os.CopyFS(root, os.DirFS(initial)); err != nil {
 		t.Fatal(err)
 	}
 	meta := a.publications.Metadata()
@@ -166,6 +172,39 @@ func TestSakuraOB(t *testing.T) {
 	admin("PUT", "/admin/api/themes/"+theme+"/settings", draft, 200)
 	activate := func(id string) { t.Helper(); admin("POST", "/admin/api/themes", map[string]string{"id": id}, 200) }
 	activate(theme)
+	// Optional real upgrade: save with the old schema first, then replace only
+	// theme files inside the disposable test site. Never rewrite the site settings.
+	if initial != src {
+		prior := publicGet(a, "/").Body.String()
+		if !strings.Contains(prior, notice) || strings.Contains(prior, "appearance.mjs") {
+			t.Fatal("expected a configured, pre-1.2 site")
+		}
+		err := filepath.WalkDir(src, func(path string, d os.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			rel, err := filepath.Rel(src, path)
+			if err != nil {
+				return err
+			}
+			target := filepath.Join(root, rel)
+			if d.IsDir() {
+				return os.MkdirAll(target, 0755)
+			}
+			content, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(target, content, 0644)
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		upgraded := publicGet(a, "/").Body.String()
+		if !strings.Contains(upgraded, notice) || !strings.Contains(upgraded, "appearance.mjs") || !strings.Contains(upgraded, "往下看看") {
+			t.Fatal("upgraded theme lost prior settings or failed to reload")
+		}
+	}
 	for _, p := range []struct {
 		slug, title, template, source, subtitle string
 	}{
@@ -209,7 +248,7 @@ func TestSakuraOB(t *testing.T) {
 	}
 
 	home := page("/", notice, `data-layout="800"`, `data-height="standard"`, `data-mode-hero="fixed"`, "id=\"hero\"", "sk-hero", "sk-feature-grid", "data-post-card", "sk-card", "https://github.com/", "春天的海", "sk-card-excerpt")
-	if !strings.Contains(home, `href="`+posts[0].URL+`"`) || !strings.Contains(home, `rel="next"`) || strings.Contains(home, "sk-reading") || !strings.Contains(home, "home.css") || !strings.Contains(home, "home.mjs") {
+	if !strings.Contains(home, `href="`+posts[0].URL+`"`) || !strings.Contains(home, `rel="next"`) || strings.Contains(home, "sk-reading-grid") || !strings.Contains(home, "home.css") || !strings.Contains(home, "home.mjs") {
 		t.Fatalf("home page structure unexpected")
 	}
 	if strings.Contains(home, "reading.css") || strings.Contains(home, "reader.mjs") {
@@ -220,6 +259,9 @@ func TestSakuraOB(t *testing.T) {
 		t.Fatal("first-page hero/notice repeated on page 2")
 	}
 	postBody := page(posts[0].URL, "站台的另一端", "<table", "<pre", "<math", "sk-outline", "sk-tags", "sk-adjacent", "sk-related", "sk-author", "sk-license", posts[1].URL)
+	if strings.Contains(postBody, `class="sk-reward"`) {
+		t.Fatal("reward must be opt-in")
+	}
 	if !strings.Contains(postBody, "reading.css") || !strings.Contains(postBody, "reader.mjs") || strings.Contains(postBody, "home.css") {
 		t.Fatal("post view resources unexpected")
 	}
@@ -302,7 +344,9 @@ func TestSakuraOB(t *testing.T) {
 		"bio":         "住在海边的人，喜欢电车、胶片和慢慢写的字。",
 		"scrollHint":  "往下看看",
 		"featureMode": "manual",
-		"heroMode":    "sequence", "heroOverlay": "dots",
+		"showReward":  true, "rewardWechat": "images/avatar.webp", "rewardAlipay": "images/favicon.png",
+		"rewardText": "演示占位图，非收款码", "rewardLink": "/pages/about",
+		"heroMode": "sequence", "heroOverlay": "dots",
 		"heroGallery": []map[string]string{
 			{"image": "images/hero-spring.webp", "mobile": "images/hero-night.webp", "caption": "春日"},
 			{"image": "images/hero-sea.webp", "caption": "海岸"},

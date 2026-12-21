@@ -36,6 +36,7 @@ export function mount({ root, signal }) {
   const status = hero.querySelector('.sk-hero-status');
   const play = controls?.querySelector('[data-hero-play]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionOff = () => reduced.matches || document.documentElement.dataset.sakuraMotion === 'off';
   const duration = Math.max(5, Number(hero.dataset.interval) || 12) * 1000;
   const count = pictures.length;
   let current = hero.querySelector(':scope > .sk-hero-picture');
@@ -46,7 +47,7 @@ export function mount({ root, signal }) {
 
   function schedule() {
     clearTimeout(timer);
-    if (!play || paused || loading || reduced.matches || document.hidden || !inView || signal.aborted) return;
+    if (!play || paused || loading || motionOff() || document.hidden || !inView || signal.aborted) return;
     timer = setTimeout(() => {
       const step = random ? 1 + Math.floor(Math.random() * (count - 1)) : 1;
       show((index + step) % count);
@@ -60,7 +61,7 @@ export function mount({ root, signal }) {
     for (const layer of hero.querySelectorAll('.sk-hero-picture')) {
       if (layer !== old) layer.remove();
     }
-    if (old && !reduced.matches) {
+    if (old && !motionOff()) {
       next.classList.add('is-arriving');
       fadeTimer = setTimeout(() => old.remove(), 800);
     } else old?.remove();
@@ -129,7 +130,7 @@ export function mount({ root, signal }) {
 
   function refresh() {
     if (play) {
-      play.hidden = reduced.matches;
+      play.hidden = motionOff();
       play.textContent = paused ? '▶' : 'Ⅱ';
       play.setAttribute('aria-label', paused ? '开始轮播' : '暂停轮播');
     }
@@ -145,6 +146,7 @@ export function mount({ root, signal }) {
     button.addEventListener('click', () => { void show(target(), true); }, { signal });
   }
   play?.addEventListener('click', () => { paused = !paused; refresh(); }, { signal });
+  document.addEventListener('sakura:appearance', refresh, { signal });
   reduced.addEventListener('change', refresh, { signal });
   document.addEventListener('visibilitychange', schedule, { signal });
   let observer;

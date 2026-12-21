@@ -178,6 +178,23 @@ async def desktop(browser):
     check(fallback and "/archives?q=" in fallback, f"search: fallback archive link ({fallback})")
     await page.keyboard.press("Escape")
 
+    await page.locator('[data-appearance]:visible').first.click()
+    await page.wait_for_selector('#appearance-modal[open]')
+    await page.click('[data-pref="background"][value="blossom"]')
+    await page.click('[data-size-step="1"]')
+    await page.locator('[data-pref="petals"]').evaluate('el => el.click()')
+    await page.wait_for_selector('canvas', state='attached')
+    await shot(page, 'desktop-appearance.png')
+    await page.keyboard.press('Escape')
+    await page.reload(wait_until='networkidle')
+    check(await page.evaluate("document.documentElement.dataset.sakuraBackground === 'blossom' && +document.documentElement.dataset.sakuraFontSize > 16"), 'appearance: size and background persist')
+    await page.locator('[data-appearance]:visible').first.click()
+    await page.locator('[data-pref="motion"]').evaluate('el => el.click()')
+    check(await page.evaluate("document.documentElement.dataset.sakuraMotion === 'off'"), 'appearance: disable animations')
+    await page.click('[data-appearance-reset]')
+    await page.keyboard.press('Escape')
+    check(await page.evaluate("document.documentElement.dataset.sakuraBackground === 'plain' && document.documentElement.dataset.sakuraPetals !== 'on'"), 'appearance: reset')
+
     # Visitor preferences: dark mode and serif font persist in localStorage.
     for _ in range(3):
         if await page.evaluate("document.documentElement.dataset.theme") == "dark":
@@ -240,6 +257,13 @@ async def desktop(browser):
     await shot(page, "desktop-post.png")
     await shot(page, "desktop-post-full.png", full_page=True)
 
+    await page.locator('[data-appearance]:visible').first.click()
+    await page.click('[data-pref="readingMode"]')
+    await page.keyboard.press('Escape')
+    check(not await page.locator('[data-header]').is_visible(), 'reading: hide distractions')
+    await page.click('[data-reading-exit]')
+    check(await page.locator('[data-header]').is_visible(), 'reading: exit and restore header')
+
     # Copy code.
     copy = page.locator(".copy-code").first
     await copy.click()
@@ -251,14 +275,29 @@ async def desktop(browser):
     await page.wait_for_selector("#photo-modal[open]")
     check(await page.locator("#photo-modal img").evaluate("i => i.naturalWidth > 0 || i.src.length > 0"), "lightbox: image opened")
     await shot(page, "desktop-lightbox.png")
+    await page.keyboard.press('ArrowRight')
+    await page.locator('[data-photo-count]:has-text("2 / 2")').wait_for()
+    await page.click('[data-photo-next]')
+    await page.locator('[data-photo-count]:has-text("1 / 2")').wait_for()
+    check(True, 'lightbox: keyboard next & button wrap around, reward images excluded')
     await page.click("#photo-modal [data-close]")
     await page.locator('#photo-modal:not([open])').first.wait_for(state="attached")
     check(True, "lightbox: closed")
 
+    check(await page.locator('.article-body img').first.evaluate('el => el === document.activeElement'), 'lightbox: focus restored')
+    await page.click('[data-share-copy="link"]')
+    check(await page.evaluate('navigator.clipboard.readText()') == page.url.split('#')[0], 'share: copy article URL')
+    await page.click('[data-share-copy="markdown"]')
+    check('](' + page.url.split('#')[0] + ')' in await page.evaluate('navigator.clipboard.readText()'), 'share: markdown link')
+    await page.click('details.sk-reward > summary')
+    check(await page.locator('details.sk-reward img').count() == 2, 'reward: both images')
+    await page.locator('.sk-reward').evaluate("el => el.scrollIntoView({block:'center'})")
+    await shot(page, 'desktop-actions.png')
+
     # Outline scroll spy.
     await page.locator(".sk-outline a").last.click()
-    await page.wait_for_function("window.scrollY > 200")
-    await page.locator('.sk-outline a.is-active').first.wait_for(state="attached")
+    await page.locator(".sk-outline a.is-active").wait_for()
+
     check(await page.evaluate("window.scrollY > 200"), "post: article scrolled")
     await page.wait_for_timeout(250)
     await shot(page, "desktop-post-outline.png")
@@ -346,6 +385,13 @@ async def mobile(browser):
     await page.click("#search-modal [data-close]")
     await page.locator('#search-modal:not([open])').first.wait_for(state="attached")
 
+    await summary.click()
+    await page.click('.sk-mobile-menu [data-appearance]')
+    await page.wait_for_selector('#appearance-modal[open]')
+    check(await page.locator('dialog[open]').count() == 1, 'mobile appearance: exclusive dialog')
+    await no_overflow(page, 'mobile appearance')
+    await shot(page, 'mobile-appearance.png')
+    await page.keyboard.press('Escape')
     await page.goto(urllib.parse.urljoin(BASE, POST), wait_until="networkidle")
     await page.wait_for_selector(".sk-banner-title")
     await no_overflow(page, "mobile post")

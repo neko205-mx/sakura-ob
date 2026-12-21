@@ -26,7 +26,7 @@ def main():
                     print(line, end='')
             if not {'SAKURA_URL', 'SAKURA_POST', 'SAKURA_STOP'} <= site.keys():
                 raise RuntimeError('fixture did not report a complete browser site')
-            subprocess.run([sys.executable, ROOT / 'tests/browser/verify.py'],
+            subprocess.run([sys.executable, '-u', ROOT / 'tests/browser/verify.py'],
                            env={**env, **site}, check=True)
         finally:
             if 'SAKURA_STOP' in site:

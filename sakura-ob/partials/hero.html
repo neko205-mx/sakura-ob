@@ -53,15 +53,7 @@
       {{range .}}{{if .link}}
       <li>
         <a href="{{.link}}" aria-label="{{if .label}}{{.label}}{{else}}链接{{end}}" title="{{if .label}}{{.label}}{{else}}链接{{end}}">
-          {{if eq .icon "github"}}<svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
-          {{else if eq .icon "bili"}}<svg class="icon" aria-hidden="true"><use href="#i-bili"></use></svg>
-          {{else if eq .icon "mail"}}<svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
-          {{else if eq .icon "rss"}}<svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg>
-          {{else if eq .icon "camera"}}<svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
-          {{else if eq .icon "book"}}<svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
-          {{else if eq .icon "music"}}<svg class="icon" aria-hidden="true"><use href="#i-music"></use></svg>
-          {{else if eq .icon "user"}}<svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
-          {{else}}<svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>{{end}}
+          <svg class="icon" aria-hidden="true"><use href="#i-{{or .icon "link"}}"></use></svg>
         </a>
       </li>
       {{end}}{{end}}

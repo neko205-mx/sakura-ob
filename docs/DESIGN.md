@@ -4,6 +4,8 @@
 
 > v1.0.0 发布前已使用 obblog v0.4.1（`3d3f8df`）复测通过。推荐此版本，框架已修复[局部导航闪烁](https://github.com/neko205-mx/obblog/issues/1)。
 
+> 本文是 v1.0.0 的历史设计与初版范围。v1.1.0、v1.2.0 已新增图库、稳定封面、移动抽屉、访客外观、分享、静态赞赏等，当前安装与设置以 [README](../README.md) 和 [更新记录](../CHANGELOG.md) 为准。
+
 ## 1. 结论
 
 **可以实现，且不需要修改 obblog 核心。** 以 API 2 的独立外置主题 `sakura-ob` 复刻 Sakura 的视觉语言和阅读体验：

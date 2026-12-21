@@ -184,46 +184,116 @@ export function mount({ root, signal, config }) {
   }
 
   // ---------------------------------------------------------------------------
-  // 图片放大：#photo-modal 支持 showModal 时，正文里未被链接 / 按钮包裹的图片可点击放大
-  // ---------------------------------------------------------------------------
-  const photoDialog = root.querySelector("#photo-modal");
-  const preview = photoDialog?.querySelector("img") || null;
-  if (options.lightbox && articleBody && photoDialog && preview && typeof photoDialog.showModal === "function") {
-    const zoom = img => {
-      preview.src = img.currentSrc || img.src;
-      preview.alt = img.alt || "";
-      if (photoDialog.open) return;
-      try {
-        photoDialog.showModal();
-      } catch {
-        preview.removeAttribute("src"); // 打不开就把预览图恢复为空
-      }
-    };
+  // 只处理当前正文中的非交互图片，保留原有链接、图片映射和控件行为。
+  const dialog = root.querySelector("#photo-modal");
+  if (!options.lightbox || !articleBody || typeof dialog?.showModal !== "function") return;
+  const images = [...articleBody.querySelectorAll("img")].filter(img =>
+    (img.currentSrc || img.getAttribute("src")?.trim()) &&
+    !img.closest('a, button, summary, [role="button"], [role="link"], [usemap], [hidden], [aria-hidden="true"], [data-no-lightbox]')
+  );
+  if (!images.length) return;
 
-    for (const img of articleBody.querySelectorAll("img")) {
-      if (img.closest("a, button")) continue;
-      if (img.dataset.skZoom === "1") continue; // 不重复初始化
-      img.dataset.skZoom = "1";
-      img.tabIndex = 0;
-      img.setAttribute("role", "button");
-      img.setAttribute("aria-haspopup", "dialog");
-      img.setAttribute("aria-label", img.alt ? `放大图片：${img.alt}` : "放大图片");
-      on(img, "click", () => zoom(img));
-      on(img, "keydown", event => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        zoom(img);
-      });
-    }
+  const preview = dialog.querySelector("img");
+  const previous = dialog.querySelector("[data-photo-prev]");
+  const next = dialog.querySelector("[data-photo-next]");
+  const count = dialog.querySelector("[data-photo-count]");
+  const caption = dialog.querySelector("[data-photo-caption]");
+  previous.hidden = next.hidden = images.length < 2;
+  const at = n => images[(n + images.length) % images.length];
+  const source = img => img.currentSrc || img.src;
+  let index = 0;
+  let opener = null;
+  let touch = null;
 
-    // 关闭按钮与遮罩点击：site.mjs 已统一处理，这里再绑定一次，保证本模块单独挂载时也能关闭
-    for (const closer of photoDialog.querySelectorAll("[data-close]")) {
-      on(closer, "click", () => photoDialog.close());
+  // 只预取当前图两侧尚未加载的图片。双图时前后是同一张，合并请求。
+  const pending = new Map();
+  function preload(neighbors) {
+    for (const [url, image] of pending) {
+      if (neighbors.has(url)) continue;
+      image.removeAttribute("src");
+      pending.delete(url);
     }
-    on(photoDialog, "click", event => {
-      if (event.target === photoDialog) photoDialog.close();
-    });
-    // Esc 等原生关闭同样触发 close：清掉预览图地址，避免关闭后仍占用图片资源
-    on(photoDialog, "close", () => { preview.removeAttribute("src"); });
+    for (const url of neighbors) {
+      if (pending.has(url)) continue;
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = url;
+      pending.set(url, image);
+    }
   }
+
+  function show(n) {
+    index = (n + images.length) % images.length;
+    const img = images[index];
+    preview.alt = img.alt;
+    preview.src = source(img);
+    count.textContent = `${index + 1} / ${images.length}`;
+    caption.textContent = img.closest("figure")?.querySelector("figcaption")?.textContent.trim()
+      || img.title.trim() || img.alt.trim();
+    caption.parentElement.scrollTop = 0;
+    const neighbors = new Set();
+    if (images.length > 1 && !navigator.connection?.saveData) {
+      for (const item of [at(index - 1), at(index + 1)]) {
+        if (!item.complete && source(item) !== preview.src) neighbors.add(source(item));
+      }
+    }
+    preload(neighbors);
+  }
+
+  function open(n) {
+    if (dialog.open) return;
+    try { dialog.showModal(); } catch { return; }
+    opener = images[n];
+    show(n);
+  }
+  images.forEach((img, n) => {
+    img.dataset.skZoom = "1";
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-haspopup", "dialog");
+    img.setAttribute("aria-label", img.alt ? `放大图片：${img.alt}` : "放大图片");
+    on(img, "click", () => open(n));
+    on(img, "keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      open(n);
+    });
+  });
+
+  if (images.length > 1) {
+    on(previous, "click", () => show(index - 1));
+    on(next, "click", () => show(index + 1));
+    on(dialog, "keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      show(index + (event.key === "ArrowLeft" ? -1 : 1));
+    });
+    on(dialog, "touchstart", event => {
+      touch = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    on(dialog, "touchcancel", () => { touch = null; });
+    on(dialog, "touchend", event => {
+      if (!touch) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - touch.clientX;
+      const dy = end.clientY - touch.clientY;
+      touch = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  function reset() {
+    touch = null;
+    preview.removeAttribute("src");
+    preload(new Set());
+    if (!signal.aborted && opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+  // site.mjs 处理关闭按钮和遮罩，原生 Esc 同样触发 close。
+  on(dialog, "close", () => { if (!dialog.open) reset(); });
+  signal.addEventListener("abort", () => {
+    if (dialog.open) dialog.close();
+    reset();
+  }, { once: true });
 }

@@ -1,0 +1,61 @@
+{{define "appearance"}}
+<span hidden data-appearance-config data-default-background="{{.Options.defaultBackground}}" data-enable-petals="{{.Options.enablePetals}}"></span>
+{{if .Options.showAppearance}}
+<button class="sk-appearance-toggle" type="button" data-appearance aria-haspopup="dialog" aria-controls="appearance-modal" aria-label="外观设置" title="外观设置" hidden>
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+  </svg>
+</button>
+<button class="sk-reading-exit" type="button" data-reading-exit hidden>退出沉浸</button>
+<dialog id="appearance-modal" class="sk-dialog sk-appearance" aria-labelledby="sk-appearance-title">
+  <div class="sk-appearance-inner">
+    <div class="sk-appearance-title">
+      <strong id="sk-appearance-title">外观设置</strong>
+      <button type="button" class="sk-dialog-close" data-close aria-label="关闭外观设置"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </div>
+    <fieldset>
+      <legend>显示模式</legend>
+      <div class="sk-appearance-options">
+        <button type="button" data-pref="mode" value="site">跟随站点</button>
+        <button type="button" data-pref="mode" value="light">浅色</button>
+        <button type="button" data-pref="mode" value="dark">深色</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>页面背景</legend>
+      <div class="sk-appearance-swatches">
+        <button type="button" data-pref="background" value="plain">素白</button>
+        <button type="button" data-pref="background" value="pink">樱粉</button>
+        <button type="button" data-pref="background" value="sky">晴空</button>
+        <button type="button" data-pref="background" value="bamboo">青竹</button>
+        <button type="button" data-pref="background" value="paper">暖纸</button>
+        <button type="button" data-pref="background" value="dots">点阵</button>
+        <button type="button" data-pref="background" value="grid">方格</button>
+        <button type="button" data-pref="background" value="blossom">花信</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>阅读字体</legend>
+      <div class="sk-appearance-options">
+        <button type="button" data-pref="font" value="sans">黑体</button>
+        <button type="button" data-pref="font" value="serif">宋体</button>
+      </div>
+    </fieldset>
+    <div class="sk-appearance-row">
+      <span>正文字号</span>
+      <div class="sk-size-picker">
+        <button type="button" data-size-step="-1" aria-label="减小字号">A−</button>
+        <output data-size-value aria-label="当前字号">16px</output>
+        <button type="button" data-size-step="1" aria-label="增大字号">A+</button>
+      </div>
+    </div>
+    <label class="sk-appearance-row">沉浸阅读（文章和独立页）<input type="checkbox" role="switch" data-pref="readingMode"></label>
+    <label class="sk-appearance-row">页面动效<input type="checkbox" role="switch" data-pref="motion"></label>
+    {{if .Options.enablePetals}}<label class="sk-appearance-row">樱花飘落<input type="checkbox" role="switch" data-pref="petals"></label>{{end}}
+    <p class="sk-appearance-hint" data-motion-hint hidden>系统已开启减少动态效果。</p>
+    <button class="sk-appearance-reset" type="button" data-appearance-reset>恢复默认设置</button>
+    <p class="sk-appearance-hint" role="status" data-appearance-status></p>
+  </div>
+</dialog>
+{{end}}
+{{end}}

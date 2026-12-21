@@ -1,0 +1,36 @@
+{{define "actions"}}
+{{if .Options.showShare}}
+<section class="sk-share" data-share data-share-url="{{.Post.URL}}" data-share-title="{{.Post.Title}}" aria-label="分享文章" hidden>
+  <div class="sk-share-buttons">
+    <button class="sk-btn sk-btn-ghost" type="button" data-share-copy="link">
+      <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>复制链接
+    </button>
+    <button class="sk-btn sk-btn-ghost" type="button" data-share-copy="markdown">
+      <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>复制 Markdown
+    </button>
+    <button class="sk-btn sk-btn-ghost" type="button" data-share-native hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>系统分享
+    </button>
+  </div>
+  <p data-share-status role="status" aria-atomic="true"></p>
+  <input data-share-manual type="text" aria-label="手动复制分享内容" readonly hidden>
+</section>
+{{end}}
+{{with .Options}}
+{{if and .showReward (or .rewardWechat .rewardAlipay .rewardLink)}}
+<details class="sk-reward">
+  <summary class="sk-btn"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>{{or .rewardLabel "赞赏"}}</summary>
+  <div class="sk-reward-content">
+    {{with .rewardText}}<p>{{.}}</p>{{end}}
+    {{if or .rewardWechat .rewardAlipay}}
+    <div class="sk-reward-codes">
+      {{with .rewardWechat}}<figure><img src="{{.}}" alt="微信收款码" loading="lazy"><figcaption>微信支付</figcaption></figure>{{end}}
+      {{with .rewardAlipay}}<figure><img src="{{.}}" alt="支付宝收款码" loading="lazy"><figcaption>支付宝</figcaption></figure>{{end}}
+    </div>
+    {{end}}
+    {{with .rewardLink}}<a class="sk-btn sk-btn-ghost" href="{{.}}" target="_blank" rel="noopener noreferrer">前往赞助<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>{{end}}
+  </div>
+</details>
+{{end}}
+{{end}}
+{{end}}

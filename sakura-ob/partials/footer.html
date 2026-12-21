@@ -30,12 +30,8 @@
   <ul class="sk-search-results" role="list"></ul>
   <a class="sk-search-fallback" href="{{.Site.ArchiveURL}}" data-fallback>浏览归档</a>
 </dialog>
-<dialog class="sk-dialog sk-photo-dialog" id="photo-modal" aria-label="查看大图">
-  <button type="button" class="sk-dialog-close" data-close aria-label="关闭图片">
-    <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-  </button>
-  <img alt="">
-</dialog>
+{{template "photo" .}}
+{{template "appearance" .}}
 {{with .Slot "sidebar"}}
 <dialog class="sk-dialog sk-widget-drawer" id="widget-drawer" aria-label="侧栏">
   <div class="sk-drawer-head">

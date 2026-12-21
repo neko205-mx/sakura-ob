@@ -30,7 +30,7 @@
 在下载目录执行，容器名按实际情况调整。更新前请先备份旧主题目录。
 
 ```sh
-unzip sakura-ob-v1.1.0.zip
+unzip sakura-ob-v1.2.0.zip
 podman exec obblog mkdir -p /data/themes
 tar cf - sakura-ob | podman exec -i obblog tar xf - -C /data/themes
 ```
@@ -38,6 +38,18 @@ tar cf - sakura-ob | podman exec -i obblog tar xf - -C /data/themes
 ## 首次配置
 
 在「主题设置」中填写简介、社交链接和公告。精选区默认显示带「精选」标签的文章，也可以改为手动配置最多三张卡片。时光轴与友链需新建独立页，选择相应模板并发布，再添加到导航菜单。演示截图使用测试内容，安装包不含文章或站点数据。
+
+## v1.2.0 外观与文章互动
+
+| 外观设置 | 连续灯箱 |
+| --- | --- |
+| ![外观](docs/screenshots/desktop-appearance.png) | ![灯箱](docs/screenshots/desktop-lightbox.png) |
+
+点击右下角调节按钮或在手机菜单选择「外观设置」。八种背景、字号、字体、沉浸阅读、动画和樱花偏好保存在访客本地。樱花默认关闭，站长可在「访客外观」中停用。工具箱关闭后，顶栏配色和页脚字体按钮仍可用。
+
+文章下方可以复制链接、Markdown 或使用设备支持的系统分享。赞赏区需在「分享与赞赏」开启，并至少配置一个二维码图片或赞助链接，不处理交易。使用系统分享需浏览器支持，剪贴板不可用时会显示可手动复制的文本。
+
+[移动工具箱预览](docs/screenshots/mobile-appearance.png) · [赞赏示例（非收款码）](docs/screenshots/desktop-actions.png)
 
 ## v1.1.0 配置与升级
 
